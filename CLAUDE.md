@@ -44,6 +44,16 @@ The [spec](spec/spec.md) says what must be true and wins over everything else. T
 - **Destructive git commands** (`reset --hard`, `clean`, `checkout --`, `branch -D`, `rebase`): first check that `git rev-parse --show-toplevel` is the repository you mean and that the working tree holds nothing you'd lose. In scripts, stop when a `cd` fails (`cd <dir> || exit 1`); a failed `cd` must never leave a command running in the wrong repository.
 - **Throwaway work** (spikes, experiments, test clones) lives outside the repository and is never committed.
 
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues (`gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context. The glossary is section 0.1 of the spec (there is no `GLOSSARY.md`), plus `docs/adr/`. See `docs/agents/domain.md`.
+
 ## Where things are
 
 | Path | What |
