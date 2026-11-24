@@ -49,6 +49,7 @@ Intent: [intent.md](intent.md) · Stack review: [approach-review.md](approach-re
 | 2026-11-10 | **Shopping sync details settled** (1.9, questions 4 to 7): a tick records the amount seen; removing an already-bought extra is dropped with a reason; ties go to the later operation id; phones correct their clock by the server's. An extra whose unit doesn't fit its grocery is kept without its amount (X14). |
 | 2026-11-10 | **The 15-minute lockout stays** (ACC-31). Someone could lock another person out on purpose, but a phone that's already signed in keeps working, so the risk is small, and the lockout built into ASP.NET Identity needs no custom code. |
 | 2026-11-15 | **iPhone isn't a v1 target.** v1 is built and accepted for Android phones (the Galaxy A5) and desktop browsers, and the end-to-end tests run on Chromium only. The app may still open on an iPhone, but nothing is tested or promised there, and the iPhone-only install help and notification note (INST-03, NOTE-11) are LATER. |
+| 2026-11-24 | **The shopping list's second view is "By dish", and a dish has a dish page.** "Recipe" means only a dish's ingredients and steps, never the whole dish. The view that groups by planned dish was called "By recipe" (SHOP-05, SHOP-08, SHOP-12, SHOP-31), and the page that shows a dish was "the recipe" (REC-20 to REC-23, COOK-01, RATE-07). The Recipes tab and "recipe box" keep their names: they name the collection, and the designs use them. |
 | 2026-11-30 | **Only the current Chrome is supported** (the author). The M0 spike found the family's phone on Chrome 158, the current release, which keeps updating itself. No older browser version is supported or tested, so there's no minimum version to keep working and no test against an older Chrome. |
 
 ## Chapters
@@ -78,7 +79,7 @@ One word per idea, used the same way in the UI, the spec, the code and the tests
 | **Owner** | The one person who looks after the family's membership and its week: only the owner can invite, remove people, hand the family over, delete it, or change the week start day. Everyone else can do everything else. | |
 | **Invite** | An email invitation that lets one named email address join this family. The only way in: there is no family code. | |
 | **Dish** | One thing the family eats, in the recipe box, like "Sandwiches" or "Scones". Can be just a name. | "Slot". The word "meal" isn't used in the spec or code because it can mean either. Text the family reads on screen may say "meals" ("6 of 21 meals planned"). |
-| **Recipe** | A dish's ingredients and steps. | |
+| **Recipe** | A dish's ingredients and steps. It isn't a separate record: every dish has one, possibly empty, since a dish can be just a name. In code there is no Recipe type, only the dish with its ingredients and steps. | Using "recipe" for the whole dish. The page that shows a dish is the **dish page**. "Recipes" (the tab) and "recipe box" are the two deliberate exceptions: they name the collection, and the designs use them. |
 | **Grocery** | One thing you can buy, like "Butter": a name, its aisle and its **unit kind** (weighed, measured by volume, or counted in one unit such as pcs). A family has **one** Butter, shared by every recipe and the shopping list. | "Ingredient". |
 | **Ingredient** | One line of a recipe: an amount and unit of a grocery ("50 g Butter, softened"). | "Grocery". |
 | **Recipe box** | All of a family's dishes. | |
@@ -157,7 +158,7 @@ erDiagram
 | DOM-02 | A family has exactly one owner. Everyone else in the family has the same rights, and the owner has those plus the owner-only actions (ACC-02). |
 | DOM-03 | A family has at most one slot per date and breakfast, lunch or dinner. Plans are stored by **date**, so changing the week start day never moves, loses or duplicates a planned dish; the week view simply starts on a different day. |
 | DOM-04 | A planned dish always refers to a dish in the same family's recipe box. Deleting a dish removes it from every slot from tomorrow on, after a warning (the designs' "It's on Thursday's dinner"); today's and past slots keep its name (REC-32, REC-33). |
-| DOM-05 | A shopping item made from dishes keeps a source for each planned dish and ingredient it came from, so "for Taco night, Dad's big chili" and the "by recipe" view are always right. |
+| DOM-05 | A shopping item made from dishes keeps a source for each planned dish and ingredient it came from, so "for Taco night, Dad's big chili" and the "By dish" view are always right. |
 | DOM-06 | Adding the same planned dish to the list twice doesn't double its ingredients, and the person is **told** that nothing was added for it (PLAN-23). The same dish planned on two different slots is two planned dishes, so its ingredients are needed twice and do add up. |
 | DOM-07 | There is no pantry. Every ingredient of a dish added to the list lands on it, staples like salt included; things the family already has are ticked off by hand. |
 | DOM-08 | Amounts are metric. **Each grocery has one unit kind**: weight (g, kg), volume (ml, l, tsp, tbsp) or a single count unit (pcs, clove, slice, can, pack or bunch). It is set by the first unit chosen for that grocery. Every amount of it, in recipes and on the list, is picked from a unit dropdown that offers only that kind, so all amounts of one grocery always combine (g with kg, tsp with ml). Combined weights and volumes show in kg or l from 1,000 g or ml upwards ("1.5 kg"), and tsp and tbsp show as ml once they are mixed with ml or l. (the author, 2026-10-12.) |
@@ -260,7 +261,7 @@ Confirmed as written by the author, 2026-10-08. Limits do two jobs. **Product li
 | ID | What | Limit | Why |
 |---|---|---|---|
 | LIM-01 | Servings a recipe is written for | 1–12 | Matches the Add a dish design. |
-| LIM-02 | Servings of a planned dish | 1–20 | Room for a birthday or a family visit. The recipe view's scaler uses the same range. |
+| LIM-02 | Servings of a planned dish | 1–20 | Room for a birthday or a family visit. The dish page's scaler uses the same range. |
 | LIM-03 | Dishes in one slot | 8 | Enough for a big breakfast. The week grid shows two names and "+N more". |
 | LIM-04 | Ingredients per dish | 40 | |
 | LIM-05 | Steps per dish | 30, each up to 1,000 characters | |
@@ -609,14 +610,14 @@ The recipe box holds every dish the family eats. Adding one is quick (a name is 
 | REC-19 | MUST: a grocery's name and aisle are changed where it appears: from the shopping item editor ("Edit item") and from an ingredient line in edit mode. The change applies everywhere (DOM-14), and renaming to an existing name offers a merge (DOM-25). There is no separate Groceries screen in v1. |
 | REC-19a | MUST: **orphan groceries** are removed automatically: a grocery that no dish in the recipe box contains, and that hasn't been on any shopping list for 90 days. A grocery used by any recipe is never removed, however rarely the dish is cooked. Typing a removed name again simply creates it anew. |
 
-### 3.4 Viewing a recipe
+### 3.4 Viewing a dish
 
 | ID | Requirement |
 |---|---|
-| REC-20 | MUST: the recipe shows photo, name, description, kind and slots ("MAIN · DINNER"), time, serves, tags, ♥ count, ingredients and steps, plus **Start cooking** and **Edit**. |
+| REC-20 | MUST: the dish page shows photo, name, description, kind and slots ("MAIN · DINNER"), time, serves, tags, ♥ count, ingredients and steps, plus **Start cooking** and **Edit**. |
 | REC-21 | MUST: a **servings scaler** (1–20, LIM-02) rescales every amount and says "Scaled from 4 to 6"; "As written · serves 4" when unchanged. The scaler only changes the view. |
 | REC-22 | MUST: scaled amounts are rounded to be usable: g and ml to whole numbers (to the nearest 5 above 100); kg and l to one decimal; tsp, tbsp and counts to the nearest ¼ (shown as ¼, ½, ¾). Lines with no amount stay as they are. |
-| REC-23 | MUST: ingredient lines can be ticked while cooking. Ticks are only on this phone and clear when the recipe is closed; they are not synced. |
+| REC-23 | MUST: ingredient lines can be ticked while cooking. Ticks are only on this phone and clear when the dish page is closed; they are not synced. |
 | REC-24 | MUST: a dish with only a name shows "No ingredients yet" and "No steps yet", each with an **Add** shortcut into edit mode. |
 
 ### 3.5 Editing and deleting
@@ -648,14 +649,14 @@ Scenario: A dish can be just a name
   Given the recipe box has no "Fish tacos"
   When Maria adds a dish named "Fish tacos" and saves
   Then "Fish tacos" is in the recipe box
-  And its recipe shows "No ingredients yet"
+  And its dish page shows "No ingredients yet"
 
 Scenario: Duplicate names are caught
   Given the recipe box has "Taco night"
   When Diego types "taco night " as a new dish name
   Then he is offered "Taco night is already in the recipe box. Open it?"
 
-Scenario: Scaling a recipe
+Scenario: Scaling a dish
   Given "Banana pancakes" serves 4 and needs 250 ml milk and 2 pcs eggs
   When Maria sets the scaler to 6
   Then she sees "375 ml milk" and "3 pcs eggs"
@@ -797,7 +798,7 @@ All answered by the author on 2026-10-08:
 
 ## 5. Shopping list
 
-Based on "Shopping List" (by aisle, by recipe, done, extras, share) and "More Screens" (edit item), plus the live-list rules in chapter 0 (DOM-15 to DOM-23) and offline shopping in chapter 1 (SYNC-02, SYNC-10 to SYNC-17). The pantry and its "We always have this" switch are dropped (DOM-07).
+Based on "Shopping List" (by aisle, by recipe, done, extras, share; the view is now called "by dish") and "More Screens" (edit item), plus the live-list rules in chapter 0 (DOM-15 to DOM-23) and offline shopping in chapter 1 (SYNC-02, SYNC-10 to SYNC-17). The pantry and its "We always have this" switch are dropped (DOM-07).
 
 ### 5.1 Goal
 
@@ -811,10 +812,10 @@ In the shop, with one hand and maybe no signal, a person sees what's left to buy
 | SHOP-02 | MUST: ‹ and › move between lists (DOM-17). A list with nothing on it shows "Nothing to buy yet" with **Plan this week** and an **Add item** field. Lists older than 8 weeks load only when online (SYNC-04). |
 | SHOP-03 | MUST: a progress bar and "18 of 42 in the cart". Lines marked "We have it" (SHOP-23) count as done. |
 | SHOP-04 | MUST: the Shopping tab icon shows the number of lines still to buy on the list SHOP-01 would open. |
-| SHOP-05 | MUST: two views, **By aisle** (default) and **By recipe**, remembered on the phone. |
+| SHOP-05 | MUST: two views, **By aisle** (default) and **By dish**, remembered on the phone. |
 | SHOP-06 | MUST: **By aisle** groups lines in the fixed aisle order (Produce, Meat & fish, Dairy & eggs, Bakery, Pantry, Frozen, Other), and by name within an aisle. Each group shows "N left" and can be collapsed. |
 | SHOP-07 | MUST: each line shows the grocery, the amount and unit, and where it came from: "for Taco night", "for Taco night, Dad's big chili +1", "added by Maria", or "for Apple crumble, + 200 g from Maria" (DOM-23). A top-up line (DOM-20) reads "+100 g Butter, for Apple crumble". |
-| SHOP-08 | MUST: **By recipe** groups by planned dish ("Taco night · Tue · Dinner · serves 4"), in date and slot order, with extras last under **Extras**. A line shows that dish's share ("450 g Minced beef") and, when the line also feeds other dishes, "also in 2 other recipes · 900 g total". |
+| SHOP-08 | MUST: **By dish** groups by planned dish ("Taco night · Tue · Dinner · serves 4"), in date and slot order, with extras last under **Extras**. A line shows that dish's share ("450 g Minced beef") and, when the line also feeds other dishes, "also in 2 other dishes · 900 g total". |
 | SHOP-09 | MUST: done lines move to a **Done** group at the bottom, most recent first, each with "tap to put back". **Hide done** hides that group. |
 
 ### 5.3 Ticking
@@ -823,7 +824,7 @@ In the shop, with one hand and maybe no signal, a person sees what's left to buy
 |---|---|
 | SHOP-10 | MUST: tapping the tick box (or swiping the line right) ticks it; tapping again in Done unticks it. Tapping the name opens the item editor (SHOP-20). |
 | SHOP-11 | MUST: a ticked line stays where it is, struck through, for 2 seconds before moving to Done, so a wrong tap is easy to undo. |
-| SHOP-12 | MUST: ticking a combined line ticks the whole line, whichever view it was ticked in (DOM-15). In By recipe the line shows the total being ticked ("900 g total"). |
+| SHOP-12 | MUST: ticking a combined line ticks the whole line, whichever view it was ticked in (DOM-15). In By dish the line shows the total being ticked ("900 g total"). |
 | SHOP-13 | SHOULD: **✓ All in the cart** on a group ticks every line left in it. |
 | SHOP-14 | MUST: ticking works offline and syncs later (SYNC-02, SYNC-10 to SYNC-15), showing the amber waiting dot until it's sent (SYNC-12). |
 | SHOP-15 | MUST: a change made by someone else appears in place (SYNC-30) without moving the line under a person's finger: lines being ticked or edited on this phone are not reordered until the person is done. |
@@ -847,7 +848,7 @@ In the shop, with one hand and maybe no signal, a person sees what's left to buy
 | ID | Requirement |
 |---|---|
 | SHOP-30 | MUST: dishes are added from the Week tab (PLAN-20 to PLAN-23). |
-| SHOP-31 | SHOULD: in By recipe, a dish's ⋯ offers **Take off the list**, the same as tapping its filled 🛒 on the Week tab (PLAN-22): its unticked share goes, ticked lines stay. |
+| SHOP-31 | SHOULD: in By dish, a dish's ⋯ offers **Take off the list**, the same as tapping its filled 🛒 on the Week tab (PLAN-22): its unticked share goes, ticked lines stay. |
 | SHOP-32 | MUST: when plan changes alter the list (DOM-19 to DOM-22) while someone has it open, the changed lines briefly highlight, so nobody is surprised by a new top-up line. |
 
 ### 5.6 Clear and share
@@ -938,11 +939,11 @@ With wet or floury hands, whoever is cooking follows the recipe one big step at 
 
 | ID | Requirement |
 |---|---|
-| COOK-01 | MUST: **Start cooking** is on the recipe (REC-20), using the scaler's servings, and on each dish in a slot sheet and the day list, using the planned servings. A dish with no steps has no Start cooking (REC-24). |
+| COOK-01 | MUST: **Start cooking** is on the dish page (REC-20), using the scaler's servings, and on each dish in a slot sheet and the day list, using the planned servings. A dish with no steps has no Start cooking (REC-24). |
 | COOK-02 | MUST: cook mode fills the screen and covers the tab bar. It shows the dish name, "Step 2 of 5", progress dots and one step in large text (at least 22 px). **Back** and **Next step** (**Finish** on the last step) are at the bottom, at least 56 px tall; swiping left and right does the same. |
 | COOK-03 | MUST: **Back** is clearly visible (the review found dark text on a dark card). |
 | COOK-04 | MUST: the screen stays on while cook mode is open and is allowed to sleep again on exit. Where the phone doesn't support this, cook mode says "Your screen may turn off. Tap it now and then." once. |
-| COOK-05 | MUST: an **Ingredients** button opens the scaled ingredient list (REC-21, REC-22) over the step, with the same on-this-phone ticks as the recipe (REC-23). |
+| COOK-05 | MUST: an **Ingredients** button opens the scaled ingredient list (REC-21, REC-22) over the step, with the same on-this-phone ticks as the dish page (REC-23). |
 | COOK-06 | MUST: cook mode works offline (SYNC-01). If the app is closed or reloaded, it reopens on the same step. This state stays on the phone and isn't synced. |
 | COOK-07 | MUST: ✕ leaves cook mode straight away; the step it was on is forgotten. |
 
@@ -971,7 +972,7 @@ Removed from v1 by the author on 2026-10-13. A PWA can't reliably alert when it'
 | RATE-04 | MUST: the Week tab shows a card "How was yesterday's dinner?" listing the dishes the person hasn't rated from the last 2 days, with the three buttons right there. **Not now** hides it until the next unrated meal. |
 | RATE-05 | MUST: a dish's ♥ (REC-01, REC-02) is the number of people in the family whose **latest** rating of that dish, at any date, is Loved it. People who have left don't count; their ratings stay in the history. |
 | RATE-06 | MUST: planning shows hints from each person's latest rating of a dish: "Leo: Not again" on search results and in the slot sheet (PLAN-16). Hints are a warning, never a block. |
-| RATE-07 | SHOULD: the recipe shows "Served 5 times · last Tue 13 Oct" and the latest rating of each person. |
+| RATE-07 | SHOULD: the dish page shows "Served 5 times · last Tue 13 Oct" and the latest rating of each person. |
 | RATE-08 | MUST: ratings of a deleted dish are kept with its past slots (REC-33). |
 
 ### 6.6 Acceptance scenarios

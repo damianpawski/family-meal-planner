@@ -339,18 +339,18 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 - **Rules tested as tables, and mutation-tested:** the rounding of scaled amounts (REC-22) and the combining of units (DOM-08).
 - **The first download at full size:** with a seed family at the limits (2,000 dishes with their ingredients and steps), the first pull is measured on the A5. If it's slow, the fix (paging the first download, or a lighter record for lists) belongs here, not in M13.
 
-**Requirements:** [REC-06](spec.md#32-browsing-and-searching), [REC-10](spec.md#33-adding-a-dish) to [REC-17](spec.md#33-adding-a-dish), [REC-19](spec.md#33-adding-a-dish), [REC-19a](spec.md#33-adding-a-dish), [REC-20](spec.md#34-viewing-a-recipe) to [REC-24](spec.md#34-viewing-a-recipe), [REC-30](spec.md#35-editing-and-deleting), [DOM-25](spec.md#03-rules-that-are-always-true) (recipe side), [DOM-27](spec.md#03-rules-that-are-always-true) (ingredient side), [SYNC-01](spec.md#12-what-works-offline) and [SYNC-04](spec.md#12-what-works-offline) (dishes), [LIM-01](spec.md#03b-limits), [LIM-04](spec.md#03b-limits), [LIM-05](spec.md#03b-limits), [LIM-07](spec.md#03b-limits), [LIM-13](spec.md#03b-limits), [LIM-17](spec.md#03b-limits) (description, note).
+**Requirements:** [REC-06](spec.md#32-browsing-and-searching), [REC-10](spec.md#33-adding-a-dish) to [REC-17](spec.md#33-adding-a-dish), [REC-19](spec.md#33-adding-a-dish), [REC-19a](spec.md#33-adding-a-dish), [REC-20](spec.md#34-viewing-a-dish) to [REC-24](spec.md#34-viewing-a-dish), [REC-30](spec.md#35-editing-and-deleting), [DOM-25](spec.md#03-rules-that-are-always-true) (recipe side), [DOM-27](spec.md#03-rules-that-are-always-true) (ingredient side), [SYNC-01](spec.md#12-what-works-offline) and [SYNC-04](spec.md#12-what-works-offline) (dishes), [LIM-01](spec.md#03b-limits), [LIM-04](spec.md#03b-limits), [LIM-05](spec.md#03b-limits), [LIM-07](spec.md#03b-limits), [LIM-13](spec.md#03b-limits), [LIM-17](spec.md#03b-limits) (description, note).
 
-**Scenarios:** Butter is one grocery across recipes · Renaming a grocery onto an existing one merges them · Someone changed it first · Two people add ingredients at once · A dish can be just a name · Duplicate names are caught · Scaling a recipe · An extremely long dish name is refused · SQL in a name is stored as text · Script in a name is shown as text.
+**Scenarios:** Butter is one grocery across recipes · Renaming a grocery onto an existing one merges them · Someone changed it first · Two people add ingredients at once · A dish can be just a name · Duplicate names are caught · Scaling a dish · An extremely long dish name is refused · SQL in a name is stored as text · Script in a name is shown as text.
 
 **Try it**
 1. Add "Banana pancakes" with 250 ml milk and 2 pcs eggs, serves 4; scale to 6 and see "375 ml milk", "3 pcs eggs" and "Scaled from 4 to 6".
 2. Add "butter" to two different dishes from two browsers: one grocery "Butter".
 3. Type "taco night " as a new name: offered to open the existing one.
 4. Maria and Carlos edit the chili's time at once: the second save says "Maria changed this a moment ago".
-5. Airplane mode: every recipe still opens, Edit says it needs a connection.
+5. Airplane mode: every dish page still opens, Edit says it needs a connection.
 
-**Screens to accept:** Add a dish (Save not covering "How to cook it"), Recipe view with scaler, edit mode, delete confirm.
+**Screens to accept:** Add a dish (Save not covering "How to cook it"), Dish page with scaler, edit mode, delete confirm.
 
 ---
 
@@ -417,13 +417,13 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 - The live list is recomputed in the same transaction as the plan or recipe change, with every rewritten line stamped with that change's counter ([sync contract §1](sync-contract.md#1-change-counter)). Isolation tests cover the recomputation and the grocery upsert, not only the endpoints.
 - 🛒 on a dish, 🛒 Add all in a slot, 🛒 Shop the week, the "already on the list" message with View list, taking a dish off.
 - The live list from item sources: servings and recipe changes rewrite unticked lines, ticked lines never change, top-up lines, ticked lines kept when less is needed, We have it, adjustments on top of the plan, highlight of lines changed by someone else.
-- By recipe view, "also in 2 other recipes · 900 g total", Take off the list.
+- By dish view, "also in 2 other dishes · 900 g total", Take off the list.
 - Clear list shows empty 🛒 on the Week tab again.
 - The worked examples that need dishes on the list: X3, X4 and X7 ([spec 1.3](spec.md#13-offline-shopping-changes)).
 - **The recomputation is a pure function** (item sources and ticked lines in, lines out), tested with generated plans against the rules the spec states: a ticked line never changes (DOM-20); what's ticked plus what's unticked is never less than the plan needs; running it twice changes nothing; no amount is negative; a plan change never removes an extra (DOM-19). The scenarios below sit on top as examples, and mutation testing covers the function.
 - **The family lock is held while lists are recomputed,** and one recipe edit can touch every list from today to four weeks ahead. It's measured with the limits seed (a full plan, 40 ingredients a dish) against a time it must stay under, because every other write in the family waits behind it.
 
-**Requirements:** [PLAN-20](spec.md#44-from-the-plan-to-the-shopping-list) to [PLAN-24](spec.md#44-from-the-plan-to-the-shopping-list), [DOM-05](spec.md#03-rules-that-are-always-true) to [DOM-07](spec.md#03-rules-that-are-always-true), [DOM-19](spec.md#03-rules-that-are-always-true) to [DOM-21](spec.md#03-rules-that-are-always-true), [DOM-22](spec.md#03-rules-that-are-always-true) (with dishes), [REC-31](spec.md#35-editing-and-deleting), [SHOP-05](spec.md#52-the-shopping-tab) and [SHOP-08](spec.md#52-the-shopping-tab) (By recipe), [SHOP-07](spec.md#52-the-shopping-tab) (dish sources), [SHOP-12](spec.md#53-ticking), [SHOP-23](spec.md#54-extra-items-and-editing-a-line), [SHOP-24](spec.md#54-extra-items-and-editing-a-line), [SHOP-30](spec.md#55-getting-dishes-on-and-off-the-list) to [SHOP-32](spec.md#55-getting-dishes-on-and-off-the-list), [SHOP-40](spec.md#56-clear-and-share) (Week tab side).
+**Requirements:** [PLAN-20](spec.md#44-from-the-plan-to-the-shopping-list) to [PLAN-24](spec.md#44-from-the-plan-to-the-shopping-list), [DOM-05](spec.md#03-rules-that-are-always-true) to [DOM-07](spec.md#03-rules-that-are-always-true), [DOM-19](spec.md#03-rules-that-are-always-true) to [DOM-21](spec.md#03-rules-that-are-always-true), [DOM-22](spec.md#03-rules-that-are-always-true) (with dishes), [REC-31](spec.md#35-editing-and-deleting), [SHOP-05](spec.md#52-the-shopping-tab) and [SHOP-08](spec.md#52-the-shopping-tab) (By dish), [SHOP-07](spec.md#52-the-shopping-tab) (dish sources), [SHOP-12](spec.md#53-ticking), [SHOP-23](spec.md#54-extra-items-and-editing-a-line), [SHOP-24](spec.md#54-extra-items-and-editing-a-line), [SHOP-30](spec.md#55-getting-dishes-on-and-off-the-list) to [SHOP-32](spec.md#55-getting-dishes-on-and-off-the-list), [SHOP-40](spec.md#56-clear-and-share) (Week tab side).
 
 **Scenarios:** More butter needed after it was bought · A dish leaves the plan · Ticked offline while the line grew · Shop the week doesn't double anything · We have it · Buying a bit more than the recipe needs · One unit kind per grocery · Butter is one grocery across recipes (list half).
 
@@ -434,10 +434,10 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 4. Take Taco night off Tuesday: shared lines shrink, its own lines go, ticked ones stay.
 5. Mark Salt "We have it", change the chili's servings: Salt doesn't come back.
 6. Change the minced beef to 1 kg, then take Taco night off: the chili's share plus 100 g.
-7. Switch to By recipe and tick a shared line: the whole line is ticked.
+7. Switch to By dish and tick a shared line: the whole line is ticked.
 8. Repeat step 3 with Maria offline in the basement: she ticks "50 g Butter" offline while Carlos, online, adds Apple crumble. When she reconnects, her tick stands and the "+100 g Butter, for Apple crumble" line appears (X3).
 
-**Screens to accept:** 🛒 states on the Week tab, the added/already-on-the-list message, By recipe view, We have it, top-up line, changed-line highlight.
+**Screens to accept:** 🛒 states on the Week tab, the added/already-on-the-list message, By dish view, We have it, top-up line, changed-line highlight.
 
 ---
 
@@ -467,7 +467,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 
 **Goal:** whoever cooks follows the recipe one big step at a time with the screen on, and everyone says how it went, so the recipe box learns what the family loves.
 
-**Scope:** Start cooking from the recipe, slot sheet and day list; full-screen steps, swipe, Ingredients overlay, screen wake lock, resume on the same step, ✕; finish screen with "How was it?"; rating on slot sheet and day list with stickers; "How was yesterday's dinner?" card; ♥ count from latest ratings; "Leo: Not again" hints; Served N times. **The ♥ count and "Served N times" are kept by the server** on the dish and sent through the change feed, updated when a rating changes or a person leaves: a phone only holds plans from 8 weeks back (SYNC-04), so it can't count "at any date" (RATE-05) itself. **Finishing offline:** cook mode works offline and rating needs a connection, so the finish screen's "How was it?" has an offline state, and the "How was yesterday's dinner?" card is how that rating is caught up. The `Permissions-Policy` ([ADR 14](../docs/adr/0014-security-headers-in-the-app.md)) is checked to leave the screen wake lock allowed.
+**Scope:** Start cooking from the dish page, slot sheet and day list; full-screen steps, swipe, Ingredients overlay, screen wake lock, resume on the same step, ✕; finish screen with "How was it?"; rating on slot sheet and day list with stickers; "How was yesterday's dinner?" card; ♥ count from latest ratings; "Leo: Not again" hints; Served N times. **The ♥ count and "Served N times" are kept by the server** on the dish and sent through the change feed, updated when a rating changes or a person leaves: a phone only holds plans from 8 weeks back (SYNC-04), so it can't count "at any date" (RATE-05) itself. **Finishing offline:** cook mode works offline and rating needs a connection, so the finish screen's "How was it?" has an offline state, and the "How was yesterday's dinner?" card is how that rating is caught up. The `Permissions-Policy` ([ADR 14](../docs/adr/0014-security-headers-in-the-app.md)) is checked to leave the screen wake lock allowed.
 
 **Requirements:** [COOK-01](spec.md#62-starting-and-moving-through-cook-mode) to [COOK-07](spec.md#62-starting-and-moving-through-cook-mode), [COOK-20](spec.md#64-finishing), [COOK-21](spec.md#64-finishing), [RATE-01](spec.md#65-rating) to [RATE-08](spec.md#65-rating), [DOM-26](spec.md#03-rules-that-are-always-true), [UPD-02](spec.md#74-app-updates) (cook mode), [PLAN-16](spec.md#43-planning-a-slot) (rating hints), [REC-01](spec.md#32-browsing-and-searching) and [REC-02](spec.md#32-browsing-and-searching) (♥ sorting with real counts), [REC-33](spec.md#35-editing-and-deleting) (ratings kept).
 
