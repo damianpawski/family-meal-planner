@@ -77,7 +77,7 @@ One word per idea, used the same way in the UI, the spec, the code and the tests
 | **Person** | Anyone in a family. Each person has their own account (email and password). | "Owner". |
 | **Owner** | The one person who looks after the family's membership and its week: only the owner can invite, remove people, hand the family over, delete it, or change the week start day. Everyone else can do everything else. | |
 | **Invite** | An email invitation that lets one named email address join this family. The only way in: there is no family code. | |
-| **Dish** | One thing the family eats, in the recipe box, like "Sandwiches" or "Scones". Can be just a name. | "Slot". The word "meal" isn't used in the spec or code because it can mean either. |
+| **Dish** | One thing the family eats, in the recipe box, like "Sandwiches" or "Scones". Can be just a name. | "Slot". The word "meal" isn't used in the spec or code because it can mean either. Text the family reads on screen may say "meals" ("6 of 21 meals planned"). |
 | **Recipe** | A dish's ingredients and steps. | |
 | **Grocery** | One thing you can buy, like "Butter": a name, its aisle and its **unit kind** (weighed, measured by volume, or counted in one unit such as pcs). A family has **one** Butter, shared by every recipe and the shopping list. | "Ingredient". |
 | **Ingredient** | One line of a recipe: an amount and unit of a grocery ("50 g Butter, softened"). | "Grocery". |
@@ -85,12 +85,15 @@ One word per idea, used the same way in the UI, the spec, the code and the tests
 | **Week** | 7 days starting on the family's **week start day** (any day, Monday by default; Tuesday gives Tuesday to Monday). A week is a *view* over days, not something stored. | |
 | **Week start day** | A family setting only the owner can change. | |
 | **Family time zone** | The time zone that decides what "today" and every date mean for the family, on every phone and on the server. | The phone's own time zone. |
-| **Slot** | One date's breakfast, lunch or dinner: 3 per day, 21 per week. Holds **any number of dishes** (Monday breakfast: Sandwiches and Scones), or is marked **skipped** (eating out). | "Dish". |
+| **Slot** | One date's breakfast, lunch or dinner: 3 per day, 21 per week. It is **empty**, **planned** (holds **any number of dishes**, like Monday breakfast: Sandwiches and Scones) or **skipped** (eating out). The week's progress counts planned and skipped slots (DOM-09). | "Dish". |
 | **Planned dish** | A dish put into a slot, with its own number of servings. | |
 | **Template** | A saved week (or its breakfasts, lunches or dinners) to start a new week from. Stored by weekday (Monday, Tuesday…), so it fits whatever day the week starts on. | |
-| **Shopping list** | The list for one week, covering the 7 dates it was created for. Items are added from planned dishes (🛒) or typed in. | |
-| **Shopping item** | One line on the list: a grocery, amount, unit, ticked or not. | |
-| **Extra item** | A shopping item typed in by hand rather than coming from a dish. | |
+| **Shopping list** | The list for one week: a run of consecutive dates from the week start day to the day before the next one, normally 7 days. Its dates are fixed when it's created, and lists never overlap. Once after the week start day changes, one shorter list (1 to 6 days) fills the gap to the new start day (DOM-17). Items are added from planned dishes (🛒) or typed in. | |
+| **Shopping item** | The stored record for one grocery on a list, in one ticked state: grocery, amount, unit, ticked or not. Its **item sources** add up to its amount. | "Line". |
+| **Line** | A shopping item as the family sees it: one row on the list, with its sources ("for Apple crumble, + 200 g from Maria"). A ticked line and any top-up for it are separate lines. | "Shopping item" (the record). |
+| **Item source** | Why an amount is on the list: the planned dish and ingredient it was scaled from, or an extra and who added it. | |
+| **Extra item** | An amount typed in by hand rather than coming from a dish. It is its own line, or a source inside a line (DOM-23). | |
+| **Done** | Said of a shopping line that is ticked or marked "We have it". Done lines sit in the **Done** group (SHOP-09). Buttons labelled "Done" in edit mode and cook mode are only button text. | |
 | **Aisle** | Where it is in the shop: Produce, Meat & fish, Dairy & eggs, Bakery, Pantry (the shop's dry-goods aisle), Frozen, Other. | |
 | **Rating** | A person's verdict on a planned dish after cooking it. | |
 
@@ -158,13 +161,13 @@ erDiagram
 | DOM-06 | Adding the same planned dish to the list twice doesn't double its ingredients, and the person is **told** that nothing was added for it (PLAN-23). The same dish planned on two different slots is two planned dishes, so its ingredients are needed twice and do add up. |
 | DOM-07 | There is no pantry. Every ingredient of a dish added to the list lands on it, staples like salt included; things the family already has are ticked off by hand. |
 | DOM-08 | Amounts are metric. **Each grocery has one unit kind**: weight (g, kg), volume (ml, l, tsp, tbsp) or a single count unit (pcs, clove, slice, can, pack or bunch). It is set by the first unit chosen for that grocery. Every amount of it, in recipes and on the list, is picked from a unit dropdown that offers only that kind, so all amounts of one grocery always combine (g with kg, tsp with ml). Combined weights and volumes show in kg or l from 1,000 g or ml upwards ("1.5 kg"), and tsp and tbsp show as ml once they are mixed with ml or l. (the author, 2026-10-12.) |
-| DOM-09 | A skipped slot counts as done in the week's progress (x of 21). |
+| DOM-09 | A skipped slot counts as planned in the week's progress (x of 21 planned), as a slot with a dish does (DOM-11). |
 | DOM-10 | Nothing one family owns can ever be read or changed by a person in another family. |
 | DOM-11 | A slot can hold any number of dishes, each with its own servings, in an order the family chooses. The same dish can't be in one slot twice; change its servings instead. (Confirmed by the author 2026-10-08.) A slot with at least one dish, or marked skipped, counts as planned. |
 | DOM-12 | A family has **one grocery per name**, ignoring case and extra spaces ("butter", "Butter " and "BUTTER" are the same). Typing a name when adding an ingredient or an extra item suggests the existing grocery. A new name creates a new grocery. |
 | DOM-13 | If two people create the same new grocery at the same moment, both end up using the same one. |
 | DOM-14 | A grocery's aisle and name live in one place. Changing them (for example moving Butter to "Dairy & eggs") changes them in every recipe and list. |
-| DOM-15 | Unticked shopping items for the same grocery combine into one line (following DOM-08 for units), whichever recipes they came from. A ticked line and any top-up for it (DOM-20) stay separate lines. |
+| DOM-15 | The unticked amounts of one grocery are one shopping item, shown as one line (following DOM-08 for units), whichever dishes they came from. A ticked line and any top-up for it (DOM-20) stay separate lines. |
 | DOM-16 | An extra item typed in offline is matched to a grocery by name when it syncs, or creates one. |
 | DOM-17 | Shopping lists never overlap. When the week start day changes, existing lists keep their dates. The first list after the change covers the days from the end of the last list to the day before the new start day (possibly fewer than 7), then normal 7-day weeks follow. |
 | DOM-18 | Only the owner can change the week start day (the author, 2026-10-12). It applies to everyone in the family, so all phones show the same week. Everyone else sees it in Family settings but can't change it. |
@@ -175,7 +178,7 @@ erDiagram
 | DOM-23 | **An extra item with an amount merges** into the *unticked* line for the same grocery, whether that line came from a recipe or from earlier extras. Amounts always combine because a grocery has one unit kind (DOM-08): 500 g and then 1 kg of Minced beef make one line, "1.5 kg Minced beef". The extra is listed as a source ("for Apple crumble, + 200 g from Maria"). An extra with no amount, or for a grocery whose only line is ticked, stays its own line. Removing a merged extra takes away just its amount, and plan changes never remove it (DOM-19). |
 | DOM-24 | **Dates are in the family's time zone.** "Today", which day the Week tab opens on, the 8-week window (SYNC-04) and reminder times all use it, on every phone and on the server, whatever time zone the phone is in. Moments in time (when something was ticked or saved) are stored in UTC and shown in the phone's local time. Anyone in the family can change the family time zone; changing it never moves a planned dish (plans are stored by date, DOM-03). |
 | DOM-25 | **Renaming a grocery to a name that already exists offers a merge** ("Butter already exists. Merge them?"). Merging keeps the existing grocery (its name, aisle and usual unit), moves every recipe ingredient and shopping line to it, combines unticked list lines (DOM-15) and leaves ticked lines as they are (DOM-20). Two groceries of different unit kinds can't be merged ("Onion is counted in pcs, Red onion is weighed. Change one of them first."). Cancelling leaves both groceries unchanged. Anyone allowed to edit dishes can merge. It needs a connection (SYNC-03). |
-| DOM-26 | **A planned dish can be rated from its slot's date onwards** (in the family time zone, DOM-24). It does not have to be marked as cooked first. Dishes in a skipped slot, and dishes on future dates, can't be rated. |
+| DOM-26 | **A planned dish can be rated from its slot's date onwards** (in the family time zone, DOM-24). The app doesn't record whether a dish was cooked, so nothing needs marking first. Dishes in a skipped slot, and dishes on future dates, can't be rated. |
 | DOM-27 | **A grocery's unit kind can be changed** from the item editor or an ingredient line only while no recipe and no unticked list line uses it with an amount. Otherwise it shows where it is used ("Onion is in pcs in 3 recipes") so those can be edited first. |
 
 ```gherkin
