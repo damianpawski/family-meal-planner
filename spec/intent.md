@@ -24,7 +24,7 @@ Every family member has their own account and signs in with email and password. 
 
 ## Principles
 
-- **Phone first.** Designed for a small, older Android phone (Galaxy A5, 360 px wide) held in one hand in a supermarket aisle. Larger screens get the same app with more room.
+- **Phone first.** Designed for the family's Android phone (a Galaxy A54, 384 px wide) held in one hand in a supermarket aisle, and laid out to work from 360 px, the width of smaller Android phones. Larger screens get the same app with more room.
 - **Works offline.** The shop basement with no signal is the main use case for the list. Every screen opens offline. Ticking the shopping list and adding to it work offline and sync when there's a connection; planning and recipe edits need a connection in the first version, and the app says so (decided 2026-10-06, [spec decisions log](spec.md#decisions-log)). Nothing is ever lost because the network dropped.
 - **One codebase, Android and desktop first.** One app runs on Android phones and tablets and in desktop browsers, installable to the home screen. No separate native apps to maintain. iPhone isn't a target for the first version (below).
 - **Shared, not bossy.** The family plans together. Everyone in the family has the same rights; one owner manages who's in it and which day the week starts.
@@ -35,7 +35,7 @@ Every family member has their own account and signs in with email and password. 
 - A parent can plan a full week, starting from last week or a template, in under five minutes.
 - The shopping list for the week is generated with one tap, needs little or no manual fixing, and can be used start to finish in a shop with no signal.
 - Two family members editing the same week on different phones never silently lose each other's changes.
-- The app opens fast enough on a Galaxy A5 that nobody reaches for paper instead.
+- The app opens fast enough on a Galaxy A54 that nobody reaches for paper instead.
 
 ## Out of scope for the first version
 

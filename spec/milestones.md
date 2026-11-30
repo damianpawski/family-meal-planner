@@ -2,7 +2,7 @@
 
 Draft 3 · 2026-11-15 (changes from [milestones-review.md](milestones-review.md); draft 2 was 2026-11-10) · owner: the author · built from [spec.md](spec.md) (chapters 0 to 8.1), [architecture.md](architecture.md) draft 3 and [sync-contract.md](sync-contract.md).
 
-Each milestone is a thin, complete slice of the app: it runs locally with one `dotnet run` on the Aspire AppHost, works on the Galaxy A5 through the HTTPS tunnel, and ends with something the family could actually use. Nothing in a milestone depends on a later one.
+Each milestone is a thin, complete slice of the app: it runs locally with one `dotnet run` on the Aspire AppHost, works on the Galaxy A54 through the HTTPS tunnel, and ends with something the family could actually use. Nothing in a milestone depends on a later one.
 
 ## How each milestone is accepted
 
@@ -19,7 +19,7 @@ A milestone is done when all four are true:
 
 **Designs.** A milestone that names a missing design gets it when its plan is written, not during the work. If the design still isn't there, the screen is built without one and accepted on the phone, and the plan says so, so a missing design can't stall a PR.
 
-**The real phone, every time.** Cold load, repeat load and download size are measured on the Galaxy A5 itself in M0 and again at every L milestone, and written into that milestone's acceptance notes. The throttled profile CI uses is set from those measurements (M2a), so M13 confirms the speed instead of discovering it.
+**The real phone, every time.** Cold load, repeat load and download size are measured on the Galaxy A54 itself in M0 and again at every L milestone, and written into that milestone's acceptance notes. The throttled profile CI uses is set from those measurements (M2a), so M13 confirms the speed instead of discovering it.
 
 **Testing as several people on your own.** Locally every email lands in Mailpit, so any address works: invite `maria@example.com`, open the link from Mailpit, and use a second browser profile (or a private window) as Maria. On the phone, Chrome plus Chrome's incognito tab gives two people at once. Offline is airplane mode on the phone, or DevTools › Network › Offline on the laptop.
 
@@ -71,7 +71,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 - CI on GitHub Actions: build, unit, integration (Testcontainers), Playwright end-to-end tests at 360 px and desktop, axe, gitleaks, a licence check (ADR 12: MIT, Apache, BSD or the PostgreSQL License for the app; test-only packages may also be MPL-2.0). gitleaks runs in the pre-push review and in CI; on a public repo GitHub's own secret scanning and push protection are on as well.
 - Security headers and CSP ([SEC-05](spec.md#81-input-safety)), ProblemDetails with an error ref ([SEC-09](spec.md#81-input-safety)), request size limits ([SEC-02](spec.md#81-input-safety)).
 - A tunnel to the phone, pointed only at a published, Production-mode build (the development service worker caches nothing, and a Development server would show error details to anyone with the URL), with forwarded headers trusted only from the proxies named in a setting (loopback by default; M4a adds the Compose network).
-- **The spike measures the phone:** cold load, repeat load and download size of a published app on the A5, the first numbers for [chapter 8](spec.md#8-non-functional)'s targets, and whether its Chrome has the screen wake lock (M9) and the share sheet (M2b).
+- **The spike measures the phone:** cold load, repeat load and download size of a published app on the A54, the first numbers for [chapter 8](spec.md#8-non-functional)'s targets, and whether its Chrome has the screen wake lock (M9) and the share sheet (M2b).
 - **The server's Docker image is built in CI,** though nothing runs it until M4a, so the build without git ([the M0 plan](../docs/plan/M0.md), D4) is tested from the start.
 
 **Requirements:** [INST-04](spec.md#73-home-screen-install), [UPD-06](spec.md#74-app-updates), [SEC-02](spec.md#81-input-safety), [SEC-05](spec.md#81-input-safety), [SEC-09](spec.md#81-input-safety).
@@ -79,7 +79,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 **Try it**
 1. Clone the repo into a new folder and, following only the README, run the AppHost and see the dashboard with Postgres, the app and Mailpit all green. (The build from nothing is proven by CI, which starts each run on a fresh machine.)
 2. Open the app on the laptop and tap through the four tabs.
-3. Open the tunnel URL on the Galaxy A5, add it to the home screen, and open it from the icon: full screen, own icon and splash.
+3. Open the tunnel URL on the Galaxy A54, add it to the home screen, and open it from the icon: full screen, own icon and splash.
 4. Family › About shows the version and date.
 5. Find the request you just made as a trace in the Aspire dashboard.
 6. Push a commit with a fake secret on a branch and see gitleaks fail the CI run.
@@ -179,7 +179,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 6. Make a request fail and find its error ref in Seq.
 7. Put the restic password in your password manager.
 
-**Screens to accept:** none new; re-check every accepted screen on the live site, and install the app from the real domain on the A5.
+**Screens to accept:** none new; re-check every accepted screen on the live site, and install the app from the real domain on the A54.
 
 ---
 
@@ -190,8 +190,8 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 **Scope**
 - **First, before any sync code:** finish [sync-contract.md](sync-contract.md) (requests and results, cursor, paging, retries, idempotency, tombstones) and check it against [spec 1.9](spec.md#19-open-questions), whose questions are all answered. Its worked examples marked M2a (C5, C7) are proven here.
 - **Then the feed is proven on the people list,** the simplest data there is, before any shopping table exists: the Family tab opens offline from the local copy, with the pull, staging, the cursor and tombstones (a removed person), and the contract's examples C5 and C7.
-- **Performance budgets:** write the chapter 8 numbers (first load, repeat load and download size on the Galaxy A5 profile) as **targets**, not as measurements of the M0 build, which is an empty shell that every real screen would exceed. The throttled profile is set from the real A5's measurements. CI enforces the targets from this milestone on, so every later screen is checked against them: it fails on download size exactly, and on load time only beyond a generous margin, because times on shared runners vary and a check that cries wolf gets switched off.
-- **The Blazor decision is made here** ([ADR 1](../docs/adr/0001-blazor-webassembly-pwa.md)): the real A5's numbers against the targets, and a written decision to keep the choice or change it.
+- **Performance budgets:** write the chapter 8 numbers (first load, repeat load and download size on the Galaxy A54 profile) as **targets**, not as measurements of the M0 build, which is an empty shell that every real screen would exceed. The throttled profile is set from the real A54's measurements. CI enforces the targets from this milestone on, so every later screen is checked against them: it fails on download size exactly, and on load time only beyond a generous margin, because times on shared runners vary and a check that cries wolf gets switched off.
+- **The Blazor decision is made here** ([ADR 1](../docs/adr/0001-blazor-webassembly-pwa.md)): the real A54's numbers against the targets, and a written decision to keep the choice or change it.
 - Change feed under the family row lock, paged pull, tombstones; IndexedDB local store; refresh on open, reconnect, every 20 s and pull-to-refresh; sync status header (Synced, Offline · showing {time}).
 - Groceries, the basics: one per name, created by upsert, unit kind set by first use, a new grocery goes in "Other".
 - Shopping lists by week (dates from the family's week start day, Monday until M2b makes it changeable), ‹ and ›, "Nothing to buy yet". Its **Plan this week** button opens the Week tab, which stays empty until M6.
@@ -212,7 +212,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 4. Tick three lines; each waits 2 seconds, then moves to Done. Put one back.
 5. Airplane mode: the list still shows, the header says "Offline · showing {time}", and Add item says "You're offline. This needs a connection."
 6. Sign out on the phone and sign in as someone from a `seed-demo` family: nothing of the Riveras is on the phone.
-7. Measure cold load, repeat load and download size on the A5, compare them with the targets, and write down the decision on Blazor.
+7. Measure cold load, repeat load and download size on the A54, compare them with the targets, and write down the decision on Blazor.
 
 **Screens to accept:** Shopping tab (By aisle, Done, empty), Add item, sync status header. Design nit to fix: the Shopping tab's stray back arrow ([UI review section 4](../reviews/ui-review-2026-10-05.md#4-ui-notes-on-existing-screens)).
 
@@ -337,7 +337,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 - Groceries from ingredient lines: suggestions, create with aisle, rename and merge from an ingredient line, unit dropdown by kind, orphan cleanup job (on the job host from M3a).
 - The contract's example C4 (two people save the same dish at once).
 - **Rules tested as tables, and mutation-tested:** the rounding of scaled amounts (REC-22) and the combining of units (DOM-08).
-- **The first download at full size:** with a seed family at the limits (2,000 dishes with their ingredients and steps), the first pull is measured on the A5. If it's slow, the fix (paging the first download, or a lighter record for lists) belongs here, not in M13.
+- **The first download at full size:** with a seed family at the limits (2,000 dishes with their ingredients and steps), the first pull is measured on the A54. If it's slow, the fix (paging the first download, or a lighter record for lists) belongs here, not in M13.
 
 **Requirements:** [REC-06](spec.md#32-browsing-and-searching), [REC-10](spec.md#33-adding-a-dish) to [REC-17](spec.md#33-adding-a-dish), [REC-19](spec.md#33-adding-a-dish), [REC-19a](spec.md#33-adding-a-dish), [REC-20](spec.md#34-viewing-a-recipe) to [REC-24](spec.md#34-viewing-a-recipe), [REC-30](spec.md#35-editing-and-deleting), [DOM-25](spec.md#03-rules-that-are-always-true) (recipe side), [DOM-27](spec.md#03-rules-that-are-always-true) (ingredient side), [SYNC-01](spec.md#12-what-works-offline) and [SYNC-04](spec.md#12-what-works-offline) (dishes), [LIM-01](spec.md#03b-limits), [LIM-04](spec.md#03b-limits), [LIM-05](spec.md#03b-limits), [LIM-07](spec.md#03b-limits), [LIM-13](spec.md#03b-limits), [LIM-17](spec.md#03b-limits) (description, note).
 
@@ -361,7 +361,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 **Scope**
 - Recipes tab: tiles, coloured by kind where there's no photo, ♥ count placeholder (0 until M9), sorting, search by name and grocery (with M5a's name rule), filters (On this week arrives with M6), the empty "No dishes match".
 - First run "What does your family eat a lot?".
-- The tab is measured on the A5 with the limits seed (2,000 dishes).
+- The tab is measured on the A54 with the limits seed (2,000 dishes).
 
 **Requirements:** [REC-01](spec.md#32-browsing-and-searching) to [REC-05](spec.md#32-browsing-and-searching), [REC-41](spec.md#36-photos), [REC-50](spec.md#37-first-run) (Recipes tab).
 
@@ -403,7 +403,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 6. Delete a dish that's on next Thursday and was on last Monday: Thursday loses it, Monday shows it greyed.
 7. As owner, change the week start to Tuesday: nothing moves, the week view starts on Tuesday.
 8. Airplane mode: tapping a slot shows its dishes, no edit controls.
-9. On the A5, try the three gestures that meet at the edges of the grid: swiping between weeks, pull-to-refresh, and Android's back swipe from the screen edge.
+9. On the A54, try the three gestures that meet at the edges of the grid: swiping between weeks, pull-to-refresh, and Android's back swipe from the screen edge.
 
 **Screens to accept:** Week grid, day list, slot sheet, dish search, skip, Fill next, delete-dish warning. Designs exist in "Week Plan v3"; the day list is new (from the UI review).
 
@@ -489,12 +489,12 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 
 **Goal:** dishes can have a photo, taken on the phone, that's small to keep offline and safe to store.
 
-**Scope:** first, the photo storage budget on the phone (SYNC-04) is written into [chapter 8](spec.md#8-non-functional), and a check on the A5's Chrome that taking a photo through a file input still works under the app's `Permissions-Policy` ([ADR 14](../docs/adr/0014-security-headers-in-the-app.md)). Then camera or gallery upload, NetVips decode and re-encode to WebP thumbnail and full size (location data stripped), `IPhotoStore` on a volume, remove photo, thumbnails kept offline, full size kept once viewed within a budget. The libvips licence question was decided in M4a ([ADR 12](../docs/adr/0012-licence-and-supply-chain.md)). **Previews and the CSP:** showing a picked photo before upload normally uses a `blob:` address, which `img-src 'self' data:` refuses; whether to preview another way or amend [ADR 14](../docs/adr/0014-security-headers-in-the-app.md) is decided first. **Pixels, not only bytes:** a small file can decode to a huge image, so SEC-08's check refuses by width and height before decoding in full, with such a file in the abuse suite. Photos are read through an endpoint that checks the family, never served as static files, and the isolation tests cover it. The restore rehearsal from M4a is repeated with the photo volume. SHOULD: the phone shrinks a photo before sending it, since 10 MB over a weak connection is slow; the server re-encodes whatever arrives.
+**Scope:** first, the photo storage budget on the phone (SYNC-04) is written into [chapter 8](spec.md#8-non-functional), and a check on the A54's Chrome that taking a photo through a file input still works under the app's `Permissions-Policy` ([ADR 14](../docs/adr/0014-security-headers-in-the-app.md)). Then camera or gallery upload, NetVips decode and re-encode to WebP thumbnail and full size (location data stripped), `IPhotoStore` on a volume, remove photo, thumbnails kept offline, full size kept once viewed within a budget. The libvips licence question was decided in M4a ([ADR 12](../docs/adr/0012-licence-and-supply-chain.md)). **Previews and the CSP:** showing a picked photo before upload normally uses a `blob:` address, which `img-src 'self' data:` refuses; whether to preview another way or amend [ADR 14](../docs/adr/0014-security-headers-in-the-app.md) is decided first. **Pixels, not only bytes:** a small file can decode to a huge image, so SEC-08's check refuses by width and height before decoding in full, with such a file in the abuse suite. Photos are read through an endpoint that checks the family, never served as static files, and the isolation tests cover it. The restore rehearsal from M4a is repeated with the photo volume. SHOULD: the phone shrinks a photo before sending it, since 10 MB over a weak connection is slow; the server re-encodes whatever arrives.
 
 **Requirements:** [REC-40](spec.md#36-photos), [SEC-08](spec.md#81-input-safety), [LIM-16](spec.md#03b-limits), [SYNC-04](spec.md#12-what-works-offline) (photos).
 
 **Try it**
-1. Take a photo of a dish on the A5 and save it: the tile shows the thumbnail.
+1. Take a photo of a dish on the A54 and save it: the tile shows the thumbnail.
 2. Upload an iPhone HEIC photo from the laptop: it works.
 3. Download the stored photo and check it has no GPS data.
 4. Try a 12 MB file and a text file renamed to .jpg: both refused with a short reason.
@@ -514,7 +514,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 - **Isolation:** the background jobs (reminders, Cook tonight, batches) are covered by the family isolation tests: a job working for one family never reads or notifies another family's people.
 - **A clock you can move, for trying it locally:** a development-only clock offset that the server's `TimeProvider` reads from a setting, so it survives a restart (Try 5). The server refuses to start in Production with an offset set.
 - **First, the Web Push library's licence** is checked against [ADR 12](../docs/adr/0012-licence-and-supply-chain.md)'s list, as M4a did for libvips. If no package on the list fits, the protocol is small enough to write against .NET's own cryptography.
-- **A seam for tests:** the sender sits behind an interface. Automated tests assert what would be sent, to whom and when (with `FakeTimeProvider` for batches, quiet hours and daylight-saving changes); one real notification on the A5 is the manual part of acceptance, because Playwright can't receive a push.
+- **A seam for tests:** the sender sits behind an interface. Automated tests assert what would be sent, to whom and when (with `FakeTimeProvider` for batches, quiet hours and daylight-saving changes); one real notification on the A54 is the manual part of acceptance, because Playwright can't receive a push.
 - Showing a notification and opening the right place on a tap is a third job for the service worker, after caching and the outbox sender. The M3b scenario "Ticks made offline survive an update" is run again with the new worker.
 
 **Requirements:** [NOTE-01](spec.md#72-notifications) to [NOTE-13](spec.md#72-notifications), except NOTE-11, which is LATER (iPhone).
@@ -555,14 +555,14 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 
 ## M13. v1 sign-off
 
-**Goal:** v1 is fast enough on the Galaxy A5, accessible, and every scenario in the spec passes together.
+**Goal:** v1 is fast enough on the Galaxy A54, accessible, and every scenario in the spec passes together.
 
-**Scope:** the [chapter 8](spec.md#8-non-functional) performance budgets (enforced in CI since M2a) checked on a real A5 as well as the throttled profile (the phone has been measured at every L milestone since M0, so this confirms rather than discovers); an accessibility pass on every screen (axe plus a manual TalkBack run); the full Gherkin suite and visual baselines; a final restore test; the M4b "can follow after go-live" items are done; the mutation scores from M3a, M5a and M7 are above the thresholds set there; from the v1 release on, the 30-day rule for every sync request (UPD-04, contract example C17) and expand-then-contract migrations; ADRs brought up to date.
+**Scope:** the [chapter 8](spec.md#8-non-functional) performance budgets (enforced in CI since M2a) checked on a real A54 as well as the throttled profile (the phone has been measured at every L milestone since M0, so this confirms rather than discovers); an accessibility pass on every screen (axe plus a manual TalkBack run); the full Gherkin suite and visual baselines; a final restore test; the M4b "can follow after go-live" items are done; the mutation scores from M3a, M5a and M7 are above the thresholds set there; from the v1 release on, the 30-day rule for every sync request (UPD-04, contract example C17) and expand-then-contract migrations; ADRs brought up to date.
 
 **Requirements:** the remaining [chapter 8](spec.md#8-non-functional) ids (performance, accessibility, observability, backups) once they're written.
 
 **Try it**
-1. Cold-open the installed app on the A5 on a throttled connection and compare it with the [chapter 8](spec.md#8-non-functional) targets.
+1. Cold-open the installed app on the A54 on a throttled connection and compare it with the [chapter 8](spec.md#8-non-functional) targets.
 2. Use one week (plan, shop offline, cook, rate) with TalkBack on.
 3. The family plans, shops and cooks for one full week using only the app. It passes if nobody needed a paper list. Each time someone did is a bug, fixed before v1 is signed off, and then the week is repeated.
 4. On the installed app, move the phone's clock: 29 days offline with ticks waiting, it syncs; at 31 days it asks for sign-in and then syncs (C8 and C11, by hand this once, where the real cookie and service worker are involved).
@@ -578,7 +578,7 @@ Every MUST and SHOULD in spec.md chapters 0 to 8.1 is in at least one milestone 
 
 Raised by [milestones-review.md](milestones-review.md) on 2026-11-15. Each changes a decision already recorded, or makes a new one, so they're listed here instead of being applied.
 
-1. ~~**iPhone in v1.**~~ Decided by the author 2026-11-15: iPhone isn't needed in v1. v1 is built and accepted for Android (the Galaxy A5) and desktop browsers, the end-to-end tests run on Chromium only, and INST-03 and NOTE-11 are LATER ([spec decision log](spec.md#decisions-log)).
+1. ~~**iPhone in v1.**~~ Decided by the author 2026-11-15: iPhone isn't needed in v1. v1 is built and accepted for Android (the Galaxy A54) and desktop browsers, the end-to-end tests run on Chromium only, and INST-03 and NOTE-11 are LATER ([spec decision log](spec.md#decisions-log)).
 2. **The cut line.** If time runs short, which milestones make v1? The intent's success criteria need M0 to M8. M9 to M12 could each follow v1 without breaking the others.
 3. **What "the outbox format never changes" allows** ([sync contract §7](sync-contract.md#7-versions-and-sessions)). The format is frozen at M4b, but X3, X4 and X7 are first proven in M7. Every operation carries `v`: the rule could instead be that the server accepts every `v` ever released, which is what the contract tests prove, with a new `v` needing an ADR. Either way, say whether a new optional field or a new operation type counts as a change.
 4. **How Undo works** after Clear list (M2b) and Clear this week (M8): the lines come back with their old ids and a new counter, or as new lines. Needed before M2b.
