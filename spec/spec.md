@@ -49,6 +49,7 @@ Intent: [intent.md](intent.md) · Stack review: [approach-review.md](approach-re
 | 2026-11-10 | **Shopping sync details settled** (1.9, questions 4 to 7): a tick records the amount seen; removing an already-bought extra is dropped with a reason; ties go to the later operation id; phones correct their clock by the server's. An extra whose unit doesn't fit its grocery is kept without its amount (X14). |
 | 2026-11-10 | **The 15-minute lockout stays** (ACC-31). Someone could lock another person out on purpose, but a phone that's already signed in keeps working, so the risk is small, and the lockout built into ASP.NET Identity needs no custom code. |
 | 2026-11-15 | **iPhone isn't a v1 target.** v1 is built and accepted for Android phones (the Galaxy A5) and desktop browsers, and the end-to-end tests run on Chromium only. The app may still open on an iPhone, but nothing is tested or promised there, and the iPhone-only install help and notification note (INST-03, NOTE-11) are LATER. |
+| 2026-11-30 | **Only the current Chrome is supported** (the author). The M0 spike found the family's phone on Chrome 158, the current release, which keeps updating itself. No older browser version is supported or tested, so there's no minimum version to keep working and no test against an older Chrome. |
 
 ## Chapters
 

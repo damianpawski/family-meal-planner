@@ -28,7 +28,7 @@ Status: **Accepted** 2026-11-18 · written 2026-11-12 · decided 2026-10-06, mov
 ## Consequences
 
 - Request records and limit constants are shared between client and server, so both check the same numbers.
-- The first download is several megabytes, which is the weak spot on the A5. Chapter 8 sets the budget from targets, and CI enforces it from M2a. The M0 spike records the A5's exact Chrome version, the oldest browser the app supports.
+- The first download is several megabytes, which is the weak spot on the A5. Chapter 8 sets the budget from targets, and CI enforces it from M2a. The M0 spike recorded the phone's Chrome version, 158, the current release; only the current Chrome is supported ([spec decision log](../../spec/spec.md#decisions-log), 2026-11-30). *Corrected 2026-11-30 by the author: this said the spike's version would be the oldest browser the app supports.*
 - The Content Security Policy must allow `'wasm-unsafe-eval'` ([ADR 14](0014-security-headers-in-the-app.md)).
 - Code that runs in the service worker can't be .NET. The sender that empties the outbox after the app is closed is a small JavaScript file ([architecture §3](../../spec/architecture.md#3-client-storage-and-sync)), which is why outbox operations are plain JSON.
 - The browser's local store is reached through JavaScript interop (ADR 4, written in M2a).
