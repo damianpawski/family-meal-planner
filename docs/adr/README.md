@@ -2,7 +2,7 @@
 
 One file per significant decision: its context, the decision, the alternatives that lost and the consequences. The list of decisions comes from [architecture §7](../../spec/architecture.md#7-adrs-to-write). An ADR is written when the milestone that first depends on it starts, so the later ones below don't exist yet.
 
-A record is **Proposed** until the author agrees with it, and can still be edited until then. Once it's **Accepted**, it isn't rewritten: a decision that changes later gets a new record that replaces or amends it, and the old one says so.
+A record is **Proposed** until the author agrees with it, and can still be edited until then. Once it's **Accepted**, it isn't rewritten: a decision that changes later gets a new record that replaces or amends it, and the old one says so. A factual correction that leaves the decision as it was, such as the name of the phone or a finding from a spike, is made in place with a dated note that says what changed (the author, 2026-11-30).
 
 | # | Decision | Status |
 |---|---|---|
