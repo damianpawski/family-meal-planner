@@ -35,7 +35,7 @@ The [spec](spec/spec.md) says what must be true and wins over everything else. T
 ## Ask the author first
 
 - Anything visible outside this machine: creating or changing the GitHub repository, its settings, rulesets or secrets, publishing anything, sending email.
-- Anything needing the phone or a person: steps on the Galaxy A5, the tunnel's sign-in, designs, the app's name and icon, accepting screens and their visual baselines.
+- Anything needing the phone or a person: steps on the Galaxy A54, the tunnel's sign-in, designs, the app's name and icon, accepting screens and their visual baselines.
 - Changes to the push review itself (the scripts in `.githooks/`, the checklist and `.claude/agents/push-reviewer.md`), and any exception that loosens one of its checks (`.githooks/allowed-secrets.txt`, `.gitleaks.toml`).
 
 ## Safety
