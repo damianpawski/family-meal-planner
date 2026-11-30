@@ -50,6 +50,7 @@ Intent: [intent.md](intent.md) · Stack review: [approach-review.md](approach-re
 | 2026-11-10 | **The 15-minute lockout stays** (ACC-31). Someone could lock another person out on purpose, but a phone that's already signed in keeps working, so the risk is small, and the lockout built into ASP.NET Identity needs no custom code. |
 | 2026-11-15 | **iPhone isn't a v1 target.** v1 is built and accepted for Android phones (the Galaxy A5) and desktop browsers, and the end-to-end tests run on Chromium only. The app may still open on an iPhone, but nothing is tested or promised there, and the iPhone-only install help and notification note (INST-03, NOTE-11) are LATER. |
 | 2026-11-30 | **Only the current Chrome is supported** (the author). The M0 spike found the family's phone on Chrome 158, the current release, which keeps updating itself. No older browser version is supported or tested, so there's no minimum version to keep working and no test against an older Chrome. |
+| 2026-11-30 | **The family's phone is a Galaxy A54 5G**, not a Galaxy A5 (the author). The M0 spike found it: Android 17, current Chrome, 384 CSS px wide. The documents name the A54 from now on, and 360 px stays the narrowest width the app is designed for. Earlier entries in this log keep the name they were written with. |
 
 ## Chapters
 
@@ -285,7 +286,7 @@ Requests and details agreed in conversation, to be written up properly in their 
 - **Chapter 5, shopping list:** extra items are typed in by hand, online or offline (SYNC-02); they go in "Other" unless an aisle is picked.
 - **Chapter 5, shopping list:** a single **Clear list** button (it's in the Week Plan design). It asks "Clear the whole list?" first, offers Undo for a few seconds, and needs a connection, because it removes everyone's items at once. It removes **everything**: ticked and unticked, from dishes and extras (the author, 2026-10-06).
 - **Chapter 2, accounts:** written up in chapter 2 (ACC-10, ACC-11).
-- **Chapter 8, non-functional (raised 2026-10-13 by the delivery-milestones work):** speed targets for the Galaxy A5 and a photo storage budget (SYNC-04), so CI has numbers to enforce; requirement ids for deploys and backups (milestone M4a); the terms text people agree to on joining (ACC-22, milestone M1a); the format of the data download (ACC-43).
+- **Chapter 8, non-functional (raised 2026-10-13 by the delivery-milestones work):** speed targets for the Galaxy A54 and a photo storage budget (SYNC-04), so CI has numbers to enforce; requirement ids for deploys and backups (milestone M4a); the terms text people agree to on joining (ACC-22, milestone M1a); the format of the data download (ACC-43).
 - **Chapter 6, rating (agreed with the author, 2026-10-06):** everyone in the family can rate, so rating isn't behind a permission. Each person gives one rating per planned dish (each time it's served) and can change it; the newest replaces the old. Answers: **Loved it / OK / Not again**. The recipe box ♥ counts the people whose latest rating of that dish is "Loved it". Planning shows hints like "Leo: Not again". Rating is offered at the end of cook mode and on the slot afterwards. Rating opens on the slot's date and doesn't need "cooked" to be marked first (DOM-26, 2026-10-08).
 
 ### 0.5 Open questions
