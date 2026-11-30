@@ -79,7 +79,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 **Try it**
 1. Clone the repo into a new folder and, following only the README, run the AppHost and see the dashboard with Postgres, the app and Mailpit all green. (The build from nothing is proven by CI, which starts each run on a fresh machine.)
 2. Open the app on the laptop and tap through the four tabs.
-3. Open the tunnel URL on the Galaxy A54, add it to the home screen, and open it from the icon: full screen, own icon and splash.
+3. Open the tunnel URL on the Galaxy A54, install it (**Install app**, not a home-screen shortcut, which opens with the address bar), and open it from the icon: full screen, own icon and splash.
 4. Family › About shows the version and date.
 5. Find the request you just made as a trace in the Aspire dashboard.
 6. Push a commit with a fake secret on a branch and see gitleaks fail the CI run.
