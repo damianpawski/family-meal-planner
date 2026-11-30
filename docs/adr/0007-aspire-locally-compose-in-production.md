@@ -2,11 +2,13 @@
 
 Status: **Accepted** 2026-11-18 · written 2026-11-12 · decided 2026-10-06 ([approach review §3](../../spec/approach-review.md#3-should-you-use-aspire)), detailed in the [M0 plan](../plan/M0.md) (decisions D6 and D7)
 
+*Corrected 2026-11-30 by the author: the family's phone is a Galaxy A54 5G, as the M0 spike found; this record said Galaxy A5. The decision is unchanged.*
+
 ## Context
 
 - The whole app must run locally with one command: Postgres, the server with the WebAssembly app, a fake mail inbox, and the logs and traces.
 - Integration and end-to-end tests should run against the same wiring as the app, not a hand-made copy of it.
-- The phone reaches the laptop through a tunnel, so a local build can be installed and tried on the Galaxy A5.
+- The phone reaches the laptop through a tunnel, so a local build can be installed and tried on the Galaxy A54.
 - Production is a cheap virtual machine for one family, with no lock-in to a cloud provider.
 
 ## Decision
