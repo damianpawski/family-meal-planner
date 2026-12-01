@@ -17,11 +17,13 @@ internal static class ServerApp
         // The only way the server reads the clock (architecture §2), so tests can set it.
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddTrustedProxies();
+        builder.Services.AddRequestLogging();
 
         var app = builder.Build();
         // First, so everything after it sees the phone's scheme, host and address rather than
         // the proxy's.
         app.UseForwardedHeaders();
+        app.UseHttpLogging();
         app.MapDefaultEndpoints();
 
         var api = app.MapGroup("/api");

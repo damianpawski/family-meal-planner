@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
@@ -36,8 +37,11 @@ public static class ServiceDefaultsExtensions
     {
         if (app.Environment.IsDevelopment())
         {
-            app.MapHealthChecks("/health");
-            app.MapHealthChecks("/alive", new HealthCheckOptions { Predicate = check => check.Tags.Contains(LiveTag) });
+            // Not in the request log: the AppHost asks over and over, which would bury the
+            // requests worth reading.
+            app.MapHealthChecks("/health").WithHttpLogging(HttpLoggingFields.None);
+            app.MapHealthChecks("/alive", new HealthCheckOptions { Predicate = check => check.Tags.Contains(LiveTag) })
+                .WithHttpLogging(HttpLoggingFields.None);
         }
 
         return app;
