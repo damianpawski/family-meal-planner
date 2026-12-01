@@ -8,23 +8,28 @@ namespace MealPlanner.IntegrationTests;
 
 /// <summary>
 /// The real server on Kestrel, so its limits apply as in production, in the Production
-/// environment, so no development-only behaviour is tested by accident.
+/// environment unless a test asks for another, so no development-only behaviour is tested
+/// by accident.
 /// </summary>
 public sealed class ServerFactory : WebApplicationFactory<Program>
 {
     private readonly TimeProvider? _clock;
+    private readonly string _environment;
     private readonly IReadOnlyDictionary<string, string>? _settings;
     private readonly Action<IServiceCollection>? _services;
 
     /// <param name="clock">Replaces the server's clock.</param>
     /// <param name="settings">Overrides configuration values, as an environment variable would.</param>
     /// <param name="services">Adds or replaces services, for example to observe requests.</param>
+    /// <param name="environment">For behaviour that only exists outside Production.</param>
     public ServerFactory(
         TimeProvider? clock = null,
         IReadOnlyDictionary<string, string>? settings = null,
-        Action<IServiceCollection>? services = null)
+        Action<IServiceCollection>? services = null,
+        string? environment = null)
     {
         _clock = clock;
+        _environment = environment ?? Environments.Production;
         _settings = settings;
         _services = services;
         UseKestrel(0);
@@ -32,7 +37,7 @@ public sealed class ServerFactory : WebApplicationFactory<Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment(Environments.Production);
+        builder.UseEnvironment(_environment);
         // Production serves the client from the published wwwroot, which a build doesn't
         // have; this serves the built files instead, as a development run does.
         builder.UseStaticWebAssets();
