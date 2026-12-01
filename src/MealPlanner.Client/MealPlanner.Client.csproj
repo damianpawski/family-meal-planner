@@ -19,4 +19,23 @@
     <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
   </ItemGroup>
 
+  <!-- When the server is published, it asks this project for its publish assets in a second,
+       separate MSBuild call. There the SDK's publish pass for OverrideHtmlAssetPlaceholders
+       gets no HTML files, because its list is filled only by the build pass, which ran in the
+       first call. So the published server had no index.html and no SPA fallback (M0 spike
+       notes). This hands that pass the source index.html, with the metadata of the asset the
+       build pass made from it, so it fills in the publish fingerprints and import map itself.
+       It does nothing when the list is already filled, as in a publish of this project alone. -->
+  <Target Name="IncludeIndexHtmlInReferencedPublish"
+          BeforeTargets="GenerateHtmlAssetPlaceholdersPublishStaticWebAssets"
+          Condition="'@(_HtmlStaticWebAssets)' == ''">
+    <ItemGroup>
+      <_IndexHtmlBuildAsset Include="@(StaticWebAsset)"
+                            Condition="'%(AssetKind)' == 'Build' and '%(SourceType)' == 'Computed' and '%(RelativePath)' == 'index#[.{fingerprint}]?.html'" />
+      <_HtmlStaticWebAssets Include="@(_IndexHtmlBuildAsset->'$(MSBuildProjectDirectory)\wwwroot\index.html')" />
+    </ItemGroup>
+    <Error Condition="'@(_HtmlStaticWebAssets)' == ''"
+           Text="The build pass made no index.html asset, so the published server would have no index.html. The SDK's HTML placeholder targets may have changed." />
+  </Target>
+
 </Project>
