@@ -13,10 +13,20 @@ namespace MealPlanner.IntegrationTests;
 public sealed class ServerFactory : WebApplicationFactory<Program>
 {
     private readonly TimeProvider? _clock;
+    private readonly IReadOnlyDictionary<string, string>? _settings;
+    private readonly Action<IServiceCollection>? _services;
 
-    public ServerFactory(TimeProvider? clock = null)
+    /// <param name="clock">Replaces the server's clock.</param>
+    /// <param name="settings">Overrides configuration values, as an environment variable would.</param>
+    /// <param name="services">Adds or replaces services, for example to observe requests.</param>
+    public ServerFactory(
+        TimeProvider? clock = null,
+        IReadOnlyDictionary<string, string>? settings = null,
+        Action<IServiceCollection>? services = null)
     {
         _clock = clock;
+        _settings = settings;
+        _services = services;
         UseKestrel(0);
     }
 
@@ -26,9 +36,19 @@ public sealed class ServerFactory : WebApplicationFactory<Program>
         // Production serves the client from the published wwwroot, which a build doesn't
         // have; this serves the built files instead, as a development run does.
         builder.UseStaticWebAssets();
-        if (_clock is not null)
+        foreach (var (key, value) in _settings ?? new Dictionary<string, string>())
         {
-            builder.ConfigureTestServices(services => services.AddSingleton(_clock));
+            builder.UseSetting(key, value);
         }
+
+        builder.ConfigureTestServices(services =>
+        {
+            if (_clock is not null)
+            {
+                services.AddSingleton(_clock);
+            }
+
+            _services?.Invoke(services);
+        });
     }
 }
