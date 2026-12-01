@@ -16,6 +16,17 @@
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 
+  <!-- The project rules a build can check: no reading the clock or running timers except
+       through TimeProvider, no SQL passed as text (SEC-04), no unencoded HTML (SEC-05).
+       The list, with the reason for each entry, is BannedSymbols.txt. The condition is
+       the folder, so a new project under src/ is covered without being listed anywhere.
+       Tests are left out: they may use the real clock. -->
+  <ItemGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))">
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all"
+                      IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+  </ItemGroup>
+
   <!-- Supply chain (ADR 12): exact versions are recorded in packages.lock.json, and CI refuses any change to them. -->
   <PropertyGroup>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>

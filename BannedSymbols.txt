@@ -1,0 +1,65 @@
+// APIs that code under src/ must not use. A use fails the build with RS0030, which shows
+// the text after the semicolon. A real exception suppresses RS0030 on that line, with the
+// reason next to it.
+//
+// Each line is a documentation comment ID: T: a type, P: a property, M: a method with its
+// full parameter list, so every overload needs its own line. A line that matches nothing is
+// silently ignored, so try a new entry against code that uses it.
+
+// The clock. TimeProvider is the only way to read it, so a test can set it.
+P:System.DateTime.Now;Use TimeProvider.GetUtcNow()
+P:System.DateTime.UtcNow;Use TimeProvider.GetUtcNow()
+P:System.DateTime.Today;Use TimeProvider.GetUtcNow(), converted to the family's time zone (DOM-24)
+P:System.DateTimeOffset.Now;Use TimeProvider.GetUtcNow()
+P:System.DateTimeOffset.UtcNow;Use TimeProvider.GetUtcNow()
+
+// The machine's local time zone. The family's zone is always explicit (DOM-24).
+P:System.TimeZoneInfo.Local;Use the family's time zone (DOM-24)
+M:System.TimeProvider.GetLocalNow;Convert TimeProvider.GetUtcNow() to the family's time zone (DOM-24)
+P:System.TimeProvider.LocalTimeZone;Use the family's time zone (DOM-24)
+M:System.DateTime.ToLocalTime;Use TimeZoneInfo.ConvertTime(DateTimeOffset, TimeZoneInfo) with the family's zone (DOM-24)
+M:System.DateTimeOffset.ToLocalTime;Use TimeZoneInfo.ConvertTime(DateTimeOffset, TimeZoneInfo) with the family's zone (DOM-24)
+P:System.DateTimeOffset.LocalDateTime;Use TimeZoneInfo.ConvertTime(DateTimeOffset, TimeZoneInfo) with the family's zone (DOM-24)
+// These don't say "local", but read a DateTime of unspecified kind as local time. Some of
+// their uses are safe; the ban covers those too, because the kind isn't visible in the code.
+M:System.DateTime.ToUniversalTime;Keep moments as DateTimeOffset; to convert a wall-clock time, use TimeZoneInfo.ConvertTimeToUtc(DateTime, TimeZoneInfo) (DOM-24)
+M:System.TimeZoneInfo.ConvertTimeToUtc(System.DateTime);Name the source zone: ConvertTimeToUtc(DateTime, TimeZoneInfo) (DOM-24)
+M:System.TimeZoneInfo.ConvertTime(System.DateTime,System.TimeZoneInfo);Convert a DateTimeOffset, or name both zones (DOM-24)
+M:System.TimeZoneInfo.ConvertTimeBySystemTimeZoneId(System.DateTime,System.String);Convert a DateTimeOffset, or name both zones (DOM-24)
+M:System.DateTimeOffset.#ctor(System.DateTime);Give the offset: new DateTimeOffset(DateTime, TimeSpan)
+M:System.DateTimeOffset.op_Implicit(System.DateTime)~System.DateTimeOffset;Give the offset: new DateTimeOffset(DateTime, TimeSpan)
+
+// Timers and waits that a FakeTimeProvider can't move.
+M:System.Threading.Tasks.Task.Delay(System.Int32);Use Task.Delay(TimeSpan, TimeProvider)
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);Use Task.Delay(TimeSpan, TimeProvider, CancellationToken)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);Use Task.Delay(TimeSpan, TimeProvider)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);Use Task.Delay(TimeSpan, TimeProvider, CancellationToken)
+M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan);Use WaitAsync(TimeSpan, TimeProvider)
+M:System.Threading.Tasks.Task.WaitAsync(System.TimeSpan,System.Threading.CancellationToken);Use WaitAsync(TimeSpan, TimeProvider, CancellationToken)
+M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan);Use WaitAsync(TimeSpan, TimeProvider)
+M:System.Threading.Tasks.Task`1.WaitAsync(System.TimeSpan,System.Threading.CancellationToken);Use WaitAsync(TimeSpan, TimeProvider, CancellationToken)
+M:System.Threading.CancellationTokenSource.#ctor(System.Int32);Use new CancellationTokenSource(TimeSpan, TimeProvider)
+M:System.Threading.CancellationTokenSource.#ctor(System.TimeSpan);Use new CancellationTokenSource(TimeSpan, TimeProvider)
+M:System.Threading.CancellationTokenSource.CancelAfter(System.Int32);Its timer is the real one unless the source was made with a TimeProvider: pass the delay to new CancellationTokenSource(TimeSpan, TimeProvider)
+M:System.Threading.CancellationTokenSource.CancelAfter(System.TimeSpan);Its timer is the real one unless the source was made with a TimeProvider: pass the delay to new CancellationTokenSource(TimeSpan, TimeProvider)
+M:System.Threading.PeriodicTimer.#ctor(System.TimeSpan);Use new PeriodicTimer(TimeSpan, TimeProvider)
+T:System.Threading.Timer;Use TimeProvider.CreateTimer
+T:System.Timers.Timer;Use TimeProvider.CreateTimer
+M:System.Threading.Thread.Sleep(System.Int32);Use await Task.Delay(TimeSpan, TimeProvider)
+M:System.Threading.Thread.Sleep(System.TimeSpan);Use await Task.Delay(TimeSpan, TimeProvider)
+T:System.Diagnostics.Stopwatch;Use TimeProvider.GetTimestamp and GetElapsedTime
+
+// SQL passed as text (SEC-04, architecture §4). The list can't tell joined text from a
+// constant, so every Raw method is banned. FromSql, ExecuteSql and SqlQuery turn each
+// interpolated value into a parameter.
+M:Microsoft.EntityFrameworkCore.RelationalQueryableExtensions.FromSqlRaw``1(Microsoft.EntityFrameworkCore.DbSet{``0},System.String,System.Object[]);Use FromSql with an interpolated string (SEC-04)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRaw(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Use ExecuteSql with an interpolated string (SEC-04)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRaw(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Collections.Generic.IEnumerable{System.Object});Use ExecuteSql with an interpolated string (SEC-04)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Threading.CancellationToken);Use ExecuteSqlAsync with an interpolated string (SEC-04)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Use ExecuteSqlAsync with an interpolated string (SEC-04)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Collections.Generic.IEnumerable{System.Object},System.Threading.CancellationToken);Use ExecuteSqlAsync with an interpolated string (SEC-04)
+M:Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.SqlQueryRaw``1(Microsoft.EntityFrameworkCore.Infrastructure.DatabaseFacade,System.String,System.Object[]);Use SqlQuery with an interpolated string (SEC-04)
+
+// Unencoded HTML (SEC-05). Razor encodes text; MarkupString turns that off. A safe use,
+// with no text a person typed, suppresses RS0030 and says why it's safe.
+T:Microsoft.AspNetCore.Components.MarkupString;Show text as text; Razor encodes it (SEC-05)
