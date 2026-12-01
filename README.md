@@ -42,6 +42,19 @@ Planning is done, and the first milestone, M0 (a walking skeleton that installs 
 
 Stop it with Ctrl+C. The database is kept in a Docker volume between runs (`mealplanner.apphost-…-postgres-data`); deleting the volume starts again from an empty database.
 
+**On the phone** ([D7](docs/plan/M0.md#decisions)). The phone gets a published build in Production, never the development server, through a named [Dev Tunnel](https://learn.microsoft.com/azure/developer/dev-tunnels/) whose URL stays the same, because an installed app is tied to its URL.
+1. Once: install the CLI (`winget install Microsoft.devtunnel`), sign in with `devtunnel user login`, then create the tunnel with anonymous access, pointed at the published server's port:
+   ```
+   devtunnel create mealplanner --allow-anonymous
+   devtunnel port create mealplanner -p 5190
+   ```
+   `devtunnel show mealplanner` prints its URL.
+2. `dotnet run --project src/MealPlanner.AppHost --launch-profile published`. The dashboard shows `publish` and `migrate` finish, then `server` (the published build, on <http://localhost:5190>) and `tunnel` running.
+3. On the phone, open the tunnel's URL in Chrome. Dev Tunnels shows a warning page on the first visit; tap **Continue**. Then tap ⋮ › **Install app**. A home-screen shortcut ("Add to home screen" that only makes a shortcut) opens with the address bar, so choose Install.
+4. Open the app from its icon: full screen. After an AppHost restart it opens again at the same URL.
+
+An unused tunnel expires after 30 days without activity, and with it the phone's icon stops working. `devtunnel list` shows whether it still exists; a tunnel created again most likely gets a new URL, and the app has to be installed again.
+
 **Tests:** `dotnet test` runs the unit and integration tests. The integration tests start their own Postgres container, so Docker Desktop must be running.
 
 The pre-push review's own code has [Pester](https://pester.dev) tests. Install the version CI uses once, with `Install-Module Pester -RequiredVersion 6.2.0 -Scope CurrentUser -SkipPublisherCheck` (Windows comes with Pester 3.4, signed by a different publisher, which is why the install needs the last switch), then run `Invoke-Pester tests/PushReview`.
