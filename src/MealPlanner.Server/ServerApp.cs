@@ -24,6 +24,7 @@ internal static class ServerApp
         // First, so everything after it sees the phone's scheme, host and address rather than
         // the proxy's.
         app.UseForwardedHeaders();
+        app.UseSecurityHeaders();
         app.UseHttpLogging();
         // Inside the request log, so a failed request is logged with the status it ends with.
         app.UseErrorResponses();
