@@ -55,7 +55,7 @@ Stop it with Ctrl+C. The database is kept in a Docker volume between runs (`meal
 
 An unused tunnel expires after 30 days without activity, and with it the phone's icon stops working. `devtunnel list` shows whether it still exists; a tunnel created again most likely gets a new URL, and the app has to be installed again.
 
-**Tests:** `dotnet test` runs the unit and integration tests. The integration tests start their own Postgres container, so Docker Desktop must be running.
+**Tests:** `dotnet test` runs the unit, component, integration and end-to-end tests. The integration tests start their own Postgres container, so Docker Desktop must be running. The end-to-end tests also publish the server and drive it in Chromium (downloaded on the first run), which takes about a minute; `dotnet test --project tests/MealPlanner.E2ETests` runs only them.
 
 The pre-push review's own code has [Pester](https://pester.dev) tests. Install the version CI uses once, with `Install-Module Pester -RequiredVersion 6.2.0 -Scope CurrentUser -SkipPublisherCheck` (Windows comes with Pester 3.4, signed by a different publisher, which is why the install needs the last switch), then run `Invoke-Pester tests/PushReview`.
 
