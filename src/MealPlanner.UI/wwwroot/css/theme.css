@@ -1,0 +1,41 @@
+/* The theme: the colours, fonts, spaces and radii of the app, as custom properties, so a
+   designer can swap the look by replacing this file. The stylesheets use only these, apart from
+   the sizes of the loading spinner and the error icon, which are part of the Blazor template's
+   own artwork. */
+:root {
+    /* Colour */
+    --color-background: #ffffff;
+    --color-surface: #f4f5f7;
+    --color-text: #1a1c20;
+    --color-text-muted: #565b66;
+    --color-border: #d5d8de;
+    --color-accent: #1b6ec2;
+    --color-accent-text: #ffffff;
+    --color-focus: #1b6ec2;
+    --color-error-background: #b32121;
+    --color-error-text: #ffffff;
+    --color-warning-background: #fff8c5;
+    --color-valid: #26b050;
+    --color-invalid: #c62828;
+    --color-loading-track: #e0e0e0;
+    --color-shadow: rgba(0, 0, 0, 0.2);
+
+    /* Type */
+    --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-size-body: 1rem;
+    --font-size-small: 0.875rem;
+    --font-size-title: 1.5rem;
+    --font-weight-bold: 600;
+    --line-height: 1.5;
+
+    /* Space and shape */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 1rem;
+    --space-4: 1.5rem;
+    --space-icon: 3.7rem; /* beside the error boundary's icon */
+    --radius-small: 0.25rem;
+    --radius-medium: 0.5rem;
+    --tap-size: 3rem;
+    --tab-bar-height: 3.5rem;
+}
