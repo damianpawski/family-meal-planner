@@ -52,10 +52,50 @@ jobs:
       - name: Build
         run: dotnet build MealPlanner.slnx --configuration Release --no-restore
 
-      # Unit and integration tests. The integration tests start Postgres with
-      # Testcontainers, on the runner's Docker.
+      # Unit, component and integration tests: every test project but the end-to-end one, which
+      # has a job of its own. A project is found by its folder, so a new one is run without
+      # being listed here. The integration tests start Postgres with Testcontainers, on the
+      # runner's Docker.
       - name: Test
-        run: dotnet test --solution MealPlanner.slnx --configuration Release --no-build
+        run: |
+          for project in tests/*/*.csproj; do
+            case "$project" in *E2ETests*) continue ;; esac
+            dotnet test --project "$project" --configuration Release --no-build
+          done
+
+  end-to-end:
+    name: End-to-end tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The whole history and its tags: the AppHost publishes the server in Release, and
+          # MinVer reads the version from them.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore in locked mode
+        run: dotnet restore MealPlanner.slnx --locked-mode
+
+      - name: Build
+        run: dotnet build tests/MealPlanner.E2ETests --configuration Release --no-restore
+
+      # Playwright's Chromium and the system libraries it needs, at the version the NuGet
+      # package pins.
+      - name: Install Chromium
+        shell: pwsh
+        run: ./tests/MealPlanner.E2ETests/bin/Release/net11.0/playwright.ps1 install --with-deps chromium
+
+      # Starts the AppHost in its published mode (D7): Postgres, the migration, and the
+      # published server in Production, then drives it in Chromium at 360 px and desktop,
+      # with axe on every screen.
+      - name: Test
+        run: dotnet test --project tests/MealPlanner.E2ETests --configuration Release --no-build
 
   fixed-checks:
     name: Push review fixed checks
