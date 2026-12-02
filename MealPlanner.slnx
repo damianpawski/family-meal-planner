@@ -9,6 +9,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/MealPlanner.ComponentTests/MealPlanner.ComponentTests.csproj" />
+    <Project Path="tests/MealPlanner.E2ETests/MealPlanner.E2ETests.csproj" />
     <Project Path="tests/MealPlanner.IntegrationTests/MealPlanner.IntegrationTests.csproj" />
     <Project Path="tests/MealPlanner.UnitTests/MealPlanner.UnitTests.csproj" />
   </Folder>
