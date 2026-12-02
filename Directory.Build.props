@@ -25,7 +25,14 @@
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all"
                       IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
+
+  <!-- The version comes from git (D4): the latest tag v<major>.<minor>.<patch>, or
+       0.0.0-alpha.0.<commits since the start> before the first tag. -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))">
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+  </PropertyGroup>
 
   <!-- Supply chain (ADR 12): exact versions are recorded in packages.lock.json, and CI refuses any change to them. -->
   <PropertyGroup>

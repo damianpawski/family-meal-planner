@@ -1,6 +1,9 @@
 @page "/family/about"
+@inject BuildInfo Build
 
 <PageTitle>About</PageTitle>
 
 <a class="back" href="family" aria-label="Back to Family">←</a>
 <h1>About</h1>
+
+<p class="about-version">@Build.Line</p>

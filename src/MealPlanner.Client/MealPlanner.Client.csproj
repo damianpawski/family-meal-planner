@@ -19,6 +19,54 @@
     <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
   </ItemGroup>
 
+  <!-- What About shows besides the version (UPD-06, D4): the date of the commit, from git, and
+       for a local build a stamp, so a rebuilt app can be told apart from the one before it.
+       Not the clock of the machine that serves the app, which would show a new date on every
+       start. A build without git (a Docker build, which excludes .git) gets the version and
+       the date as properties: -p:MinVerVersionOverride=1.2.3 -p:CommitDate=2026-09-12T10:00:00+00:00.
+       A Release build with neither fails, rather than showing "unknown". -->
+  <Target Name="ReadCommitDate" BeforeTargets="MinVer" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="git rev-parse --is-inside-work-tree" WorkingDirectory="$(MSBuildProjectDirectory)"
+          ConsoleToMSBuild="true" StandardOutputImportance="low" StandardErrorImportance="low"
+          IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ExitCode" PropertyName="_GitExitCode" />
+    </Exec>
+    <PropertyGroup>
+      <_HasGit Condition="'$(_GitExitCode)' == '0'">true</_HasGit>
+      <!-- The committer date in ISO 8601: %cI, with each % written as %25 for MSBuild. Windows'
+           cmd.exe also reads a % of its own and needs it doubled; sh doesn't. -->
+      <_CommitDateFormat>%25cI</_CommitDateFormat>
+      <_CommitDateFormat Condition="'$(OS)' == 'Windows_NT'">%25%25cI</_CommitDateFormat>
+    </PropertyGroup>
+    <Exec Condition="'$(_HasGit)' == 'true' and '$(CommitDate)' == ''"
+          Command="git log -1 --format=$(_CommitDateFormat)" WorkingDirectory="$(MSBuildProjectDirectory)"
+          ConsoleToMSBuild="true" StandardOutputImportance="low" IgnoreStandardErrorWarningFormat="true">
+      <Output TaskParameter="ConsoleOutput" PropertyName="CommitDate" />
+    </Exec>
+    <Error Condition="'$(Configuration)' == 'Release' and '$(CommitDate)' == ''"
+           Text="This Release build has no commit date. Build in a git checkout, or pass -p:CommitDate=&lt;ISO 8601 date of the commit&gt; (and -p:MinVerVersionOverride=&lt;version&gt;) when there is no git, as in a Docker build." />
+    <Error Condition="'$(Configuration)' == 'Release' and '$(_HasGit)' != 'true' and '$(MinVerVersionOverride)' == ''"
+           Text="This Release build has no git, and so no version. Pass -p:MinVerVersionOverride=&lt;version&gt; (and -p:CommitDate=&lt;ISO 8601 date of the commit&gt;), as a Docker build does." />
+  </Target>
+
+  <Target Name="AddBuildInfoToAssembly" BeforeTargets="CoreGenerateAssemblyInfo" DependsOnTargets="ReadCommitDate">
+    <PropertyGroup>
+      <!-- Only a build on a machine with git and outside CI: the others (CI, Docker) are the ones
+           whose version and date say which build it is. -->
+      <_BuildStamp Condition="'$(CI)' != 'true' and '$(_HasGit)' == 'true' and '$(MinVerVersionOverride)' == ''">$([System.DateTime]::Now.ToString('HH:mm:ss'))</_BuildStamp>
+    </PropertyGroup>
+    <ItemGroup>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(CommitDate)' != ''">
+        <_Parameter1>CommitDate</_Parameter1>
+        <_Parameter2>$(CommitDate)</_Parameter2>
+      </AssemblyAttribute>
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute" Condition="'$(_BuildStamp)' != ''">
+        <_Parameter1>BuildStamp</_Parameter1>
+        <_Parameter2>$(_BuildStamp)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
   <!-- When the server is published, it asks this project for its publish assets in a second,
        separate MSBuild call. There the SDK's publish pass for OverrideHtmlAssetPlaceholders
        gets no HTML files, because its list is filled only by the build pass, which ran in the
