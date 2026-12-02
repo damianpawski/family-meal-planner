@@ -13,7 +13,8 @@ internal static class ServerApp
     {
         var builder = WebApplication.CreateBuilder(args);
         builder.AddServiceDefaults();
-        builder.Services.AddProblemDetails();
+        builder.Services.AddErrorResponses();
+        builder.Services.AddRequestLimits();
         // The only way the server reads the clock (architecture §2), so tests can set it.
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddTrustedProxies();
@@ -24,6 +25,8 @@ internal static class ServerApp
         // the proxy's.
         app.UseForwardedHeaders();
         app.UseHttpLogging();
+        // Inside the request log, so a failed request is logged with the status it ends with.
+        app.UseErrorResponses();
         app.MapDefaultEndpoints();
 
         var api = app.MapGroup("/api");
