@@ -6,10 +6,16 @@ var builder = DistributedApplication.CreateBuilder(args);
 // An explicit dev-only password, from appsettings.Development.json. A generated one would
 // live in user secrets, and losing them would lock the data volume.
 var postgresPassword = builder.AddParameter("postgres-password", secret: true);
-var database = builder.AddPostgres("postgres", password: postgresPassword)
-    .WithImage(PostgresImage.Name, PostgresImage.Tag)
-    .WithDataVolume()
-    .AddDatabase("mealplanner");
+var postgres = builder.AddPostgres("postgres", password: postgresPassword)
+    .WithImage(PostgresImage.Name, PostgresImage.Tag);
+// The end-to-end tests start a database of their own, so they neither need nor touch the
+// developer's data.
+if (!builder.Configuration.GetValue<bool>("AppHost:Ephemeral"))
+{
+    postgres.WithDataVolume();
+}
+
+var database = postgres.AddDatabase("mealplanner");
 
 builder.AddMailPit("mailpit");
 
@@ -44,7 +50,9 @@ static void AddPublishedServer(
 {
     var repoRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
     var serverProject = Path.Combine(repoRoot, "src", "MealPlanner.Server", "MealPlanner.Server.csproj");
-    var publishDirectory = Path.Combine(repoRoot, "artifacts", "published");
+    // The end-to-end tests publish to a folder of their own, so a published server a developer
+    // is running (and has locked) doesn't stop them.
+    var publishDirectory = Path.Combine(repoRoot, "artifacts", builder.Configuration["AppHost:PublishDirectory"] ?? "published");
 
     var publish = builder.AddExecutable("publish", "dotnet", repoRoot,
         "publish", serverProject, "--configuration", "Release", "--output", publishDirectory);
@@ -55,7 +63,8 @@ static void AddPublishedServer(
         // Development value would otherwise reach the server through it.
         .WithEnvironment("DOTNET_ENVIRONMENT", "Production")
         .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Production")
-        .WithHttpEndpoint(port: builder.Configuration.GetValue<int>("AppHost:PublishedPort"), env: "ASPNETCORE_HTTP_PORTS")
+        // No port setting (the end-to-end tests) means any free port.
+        .WithHttpEndpoint(port: builder.Configuration.GetValue<int?>("AppHost:PublishedPort"), env: "ASPNETCORE_HTTP_PORTS")
         // /health exists only in Development (ServiceDefaults); ping answers in Production too.
         .WithHttpHealthCheck("/api/ping")
         .WithReference(database)
@@ -64,7 +73,11 @@ static void AddPublishedServer(
 
     // The named Dev Tunnel from the M0 spike, created once by hand (README). It reaches only
     // this resource: the development server is never behind it.
-    var tunnelId = builder.Configuration["AppHost:TunnelId"]!;
-    builder.AddExecutable("tunnel", "devtunnel", repoRoot, "host", tunnelId)
-        .WaitFor(server);
+    // No tunnel id (the end-to-end tests) means no tunnel.
+    var tunnelId = builder.Configuration["AppHost:TunnelId"];
+    if (!string.IsNullOrEmpty(tunnelId))
+    {
+        builder.AddExecutable("tunnel", "devtunnel", repoRoot, "host", tunnelId)
+            .WaitFor(server);
+    }
 }
