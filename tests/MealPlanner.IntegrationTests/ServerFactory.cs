@@ -48,6 +48,7 @@ public sealed class ServerFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
+            services.AddSingleton<IStartupFilter, TestEndpoints>();
             if (_clock is not null)
             {
                 services.AddSingleton(_clock);

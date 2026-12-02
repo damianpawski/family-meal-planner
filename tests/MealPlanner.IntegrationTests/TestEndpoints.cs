@@ -1,0 +1,38 @@
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+
+namespace MealPlanner.IntegrationTests;
+
+/// <summary>
+/// Endpoints that exist only in tests, to give the server's guardrails something to act on:
+/// one that reads a body and one that fails. The app has no code that maps them; only the
+/// test fixture adds them, through this filter.
+/// </summary>
+internal sealed class TestEndpoints : IStartupFilter
+{
+    // The name UseRouting stores its route builder under; the app's own endpoints are added to
+    // the same one, so these sit inside the app's middleware like any other endpoint.
+    private const string RouteBuilderKey = "__EndpointRouteBuilder";
+
+    /// <summary>What <c>GET /test/throw</c> fails with, which no response may show.</summary>
+    public const string SecretDetail = @"SELECT * FROM secrets in C:\inetpub\app";
+
+    public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+    {
+        app.UseRouting();
+        var endpoints = (IEndpointRouteBuilder)app.Properties[RouteBuilderKey]!;
+
+        // Reads the whole body, which is when Kestrel refuses one over its limit.
+        endpoints.MapPost("/test/echo", async (HttpRequest request, CancellationToken cancellationToken) =>
+        {
+            using var body = new MemoryStream();
+            await request.Body.CopyToAsync(body, cancellationToken);
+            return Results.Text(body.Length.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        });
+        endpoints.MapGet("/test/throw", IResult () => throw new InvalidOperationException(SecretDetail));
+
+        next(app);
+    };
+}
