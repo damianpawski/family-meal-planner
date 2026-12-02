@@ -130,3 +130,32 @@ jobs:
           $configuration.Run.Exit = $true
           $configuration.Output.Verbosity = 'Detailed'
           Invoke-Pester -Configuration $configuration
+
+  docker-image:
+    name: Docker image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The tags, for the version below.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The server's image (M0 task 7, D4). Nothing runs it until M4a; building it here keeps
+      # the build without git working: the Dockerfile's context has no .git, so the version
+      # and the commit date come in as build arguments. The version here only has to be a
+      # version: the latest v-tag, or 0.0.0-alpha.0.<commits> before the first. It isn't always
+      # the one MinVer gives a local build of the same commit (MinVer counts from 0 and moves
+      # past a tag to the next patch). M4a replaces this with the release's own.
+      - name: Build the image
+        run: |
+          version="$(git describe --tags --match 'v[0-9]*' --abbrev=0 2>/dev/null | sed 's/^v//' || true)"
+          if [ -z "$version" ]; then
+            version="0.0.0-alpha.0.$(git rev-list --count HEAD)"
+          fi
+          docker build \
+            --build-arg SDK_VERSION="$(jq -r .sdk.version global.json)" \
+            --build-arg VERSION="$version" \
+            --build-arg COMMIT_DATE="$(git log -1 --format=%cI)" \
+            --tag mealplanner:ci .

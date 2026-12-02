@@ -1,0 +1,15 @@
+# What the server's image build doesn't need, and what mustn't be in it: .git is left out on
+# purpose, so the build has to be given its version and date (D4).
+.git
+.github
+.githooks
+.claude
+docs
+spec
+reviews
+tests
+TestResults
+**/bin
+**/obj
+src/MealPlanner.AppHost
+**/*.user
