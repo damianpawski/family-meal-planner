@@ -64,7 +64,7 @@ Intent: [intent.md](intent.md) · Stack review: [approach-review.md](approach-re
 5. Shopping list ← draft, settled
 6. Cook mode and rating ← draft, settled
 7. Notifications, install prompt and app updates ← draft, settled
-8. Non-functional: performance, security, accessibility, observability, backups ← started (8.1 input safety)
+8. Non-functional: performance, security, accessibility, observability, backups ← started (8.1 input safety, 8.2 accessibility)
 
 ---
 
@@ -1113,7 +1113,7 @@ All confirmed by the author on 2026-10-12:
 
 ## 8. Non-functional
 
-Started 2026-10-13 with input safety, after the author asked about SQL injection and very long names. Performance, accessibility, observability and backups follow.
+Started 2026-10-13 with input safety, after the author asked about SQL injection and very long names. Accessibility followed on 2026-12-04, because M1a has the first real screens. Performance, observability and backups follow.
 
 ### 8.1 Input safety
 
@@ -1154,4 +1154,26 @@ Scenario: Another family's id is refused
   Given dish D belongs to another family
   When Maria sends a request to put dish D on Tuesday dinner
   Then it is refused as if dish D didn't exist
+```
+
+### 8.2 Accessibility
+
+Added 2026-12-04, because M1a has the first real screens. The author asked for simple rules. These three cover what an automatic check can't see, and axe keeps checking the rest in every screen's end-to-end test (labels, names, roles, colour contrast it can measure). They apply to every screen, at 360 px and on a desktop.
+
+| ID | Requirement |
+|---|---|
+| ASSIST-01 | MUST: every control that can be tapped (a button, a tab, a checkbox, a row that opens something) is at least 48 × 48 CSS px, counting its padding. A link inside a sentence is exempt. |
+| ASSIST-02 | MUST: text has a contrast ratio of at least 4.5:1 against its background. Large text (at least 24 px, or 19 px in bold) and the edges of controls and icons that carry meaning have at least 3:1. These are the ratios WCAG calls level AA. |
+| ASSIST-03 | MUST: a screen reader (TalkBack, on the Galaxy A54) reads every control with its name, its role and its state, for example "Milk, 2 l, not ticked, button" or "Show password, button, not pressed". A control that looks like a button but is read as plain text fails. |
+
+```gherkin
+Scenario: A control is read with its name, role and state
+  Given Ava is on the accept-invite screen and TalkBack is on
+  When she moves to the button beside the password field
+  Then TalkBack says "Show password, button, not pressed"
+
+Scenario: A control is big enough to tap
+  Given the Family tab is open on a 360 px screen
+  When Ava looks at the rows and tabs
+  Then each one is at least 48 px wide and 48 px high
 ```
