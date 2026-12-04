@@ -93,7 +93,7 @@ The exact protocol (requests, results, cursor, paging, retries, idempotency) and
 | Component | bUnit | UI components and states |
 | UAT / E2E | Playwright for .NET (Reqnroll optional), against the published Production build | Every Gherkin scenario in the spec, at 360 px and desktop, with offline contexts and several users; any CSP violation fails the test |
 | Visual | Verify.Playwright with Verify.ImageMagick, recorded in Linux | Screen baselines you've accepted |
-| Accessibility | axe in Playwright | Every screen |
+| Accessibility | axe in Playwright, plus a Playwright test that measures every tappable element (ASSIST-01), a unit test over the colour pairs in `theme.css` (ASSIST-02) and ARIA snapshots of name, role and state (ASSIST-03) | Every screen. The author's two-minute TalkBack pass stays part of each milestone's acceptance |
 | Abuse (SEC-10) | xUnit integration tests, data-driven | Every endpoint gets very long text, SQL and script snippets, emoji and right-to-left text, control characters, negative and huge numbers, wrong types, unknown fields, another family's ids and oversized bodies; each must be refused or stored harmlessly, never a 500 |
 | Owner-only (ACC-04) | xUnit integration tests | Every owner-only endpoint returns `403` for a non-owner, found by reflection over endpoints with the `OwnerOnly` policy so a new one can't be missed |
 | Time and time zones | xUnit with `FakeTimeProvider`; Playwright `page.Clock` | "Today" across midnight in the family zone vs the phone's zone, DST changes, week start days, reminders and quiet hours, rating from the slot date, the 30-day limits |
