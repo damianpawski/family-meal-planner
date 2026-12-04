@@ -53,7 +53,9 @@ Intent: [intent.md](intent.md) · Stack review: [approach-review.md](approach-re
 | 2026-11-24 | **"Served 5 times" counts the plan, not cooking.** A dish is served once for each planned dish of it in a non-skipped slot dated today or earlier, and "last" is the latest such date (RATE-07). The app never records that a dish was cooked (DOM-26). |
 | 2026-11-30 | **Only the current Chrome is supported** (the author). The M0 spike found the family's phone on Chrome 158, the current release, which keeps updating itself. No older browser version is supported or tested, so there's no minimum version to keep working and no test against an older Chrome. |
 | 2026-11-30 | **The family's phone is a Galaxy A54 5G**, not a Galaxy A5 (the author). The M0 spike found it: Android 17, current Chrome, 384 CSS px wide. The documents name the A54 from now on, and 360 px stays the narrowest width the app is designed for. Earlier entries in this log keep the name they were written with. |
+| 2026-12-03 | **Backups keep 30 daily snapshots and nothing older** (the author), instead of 30 daily and 12 monthly. A person's deleted data is then gone from the backups within the 30 days ACC-43 promises, so the terms text has no year to explain. Architecture 5 and the M4a scope change with it, and open point 6 in the milestones is closed. |
 | 2026-12-04 | **A password is at most 128 characters** (the author, LIM-18). ACC-32 had only a minimum, and the 64 KB request limit would still let a 60,000-character password reach the hasher, which spends CPU on whatever it is given. 128 is far above what anyone types and holds a password manager's output. The length is counted as a person sees it (SEC-03), and the password itself is never trimmed or changed. |
+| 2026-12-04 | **ACC-43 says the data is removed at once** from the app and its database (the author), with copies in the backups gone within 30 days of that. One transaction deletes the person's data, so there is no scheduled purge and no half-deleted state to build or test. The words "from the app and its database" are on purpose: they stay true, where "everywhere" would not. A dish the person added shows "a former member" where their name was. |
 
 ## Chapters
 
@@ -523,7 +525,7 @@ Everyone in the family has their own account and signs in with email and passwor
 | ACC-40 | MUST: **Edit profile**: name, sticker colour, and "Food I don't eat" (optional), which is shown to whoever plans the week. |
 | ACC-41 | MUST: **Change email** needs the current password and a code sent to the new address. The old email keeps working until the new one is confirmed, and the old address gets a notice that it changed. |
 | ACC-42 | MUST: **Change password** needs the current password, with an option to sign out other devices. |
-| ACC-43 | MUST: **Delete account and data**: offers a download of the family's data first, then asks the person to type DELETE. Their personal data is removed within 30 days. Dishes they added stay in the family's recipe box. |
+| ACC-43 | MUST: **Delete account and data**: offers a download of the family's data first, then asks the person to type DELETE. Their personal data is removed at once from the app and its database, and copies in the backups are gone within 30 days of that, because the backups keep only 30 days. Dishes they added stay in the family's recipe box and show "a former member" where their name was. |
 | ACC-44 | MUST: an owner deleting their account must first hand the family to someone else in it, or choose "Delete the whole family", which removes every dish, plan, list and person in it. |
 
 ### 2.7 Managing the family (owner)
