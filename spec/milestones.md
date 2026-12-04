@@ -162,7 +162,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 - **Server hardening:** SSH by key only; a firewall open on 22, 80 and 443 only; automatic security updates; Postgres and Seq reachable only inside the Compose network (Seq's own page has no sign-in under the free licence).
 - **Knowing when it's down:** a free outside uptime check that emails the admin, and a disk-space warning. A full disk is the likeliest first failure of a small VM with nightly dumps.
 - Gmail SMTP through MailKit with an app password.
-- restic nightly encrypted backups (30 daily, 12 monthly), and **one restore rehearsed by hand**: last night's backup restored into a throwaway Postgres, with the data checked. A backup nobody has restored doesn't count.
+- restic nightly encrypted backups (30 daily and nothing older, so deleted data is gone from them within 30 days, [ACC-43](spec.md#26-your-own-account)), and **one restore rehearsed by hand**: last night's backup restored into a throwaway Postgres, with the data checked. A backup nobody has restored doesn't count.
 - **The VM can only add to the backups:** an append-only repository (restic's REST server in append-only mode, or a storage key without delete rights), with `forget --prune` run from the admin's machine, so someone who takes over the VM can't delete them ([architecture 5](architecture.md#5-other-infrastructure)).
 - **Decided here, because it may put a native library into the image:** how libvips's LGPL binaries fit the licence policy, or what replaces them ([ADR 12](../docs/adr/0012-licence-and-supply-chain.md)). The photo work itself stays in M10.
 - Rehearse the whole deploy on a local Linux VM first.
@@ -537,7 +537,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 
 **Goal:** the less frequent account jobs work safely: changing email, handing the family over, and deleting an account or the whole family.
 
-**Scope:** change email with code to the new address and notice to the old; hand the family over; the owner leaving after hand-over; delete account (data download, type DELETE, removal within 30 days); delete the whole family. The delete-family core exists since M1a; here it also reaches what's outside the database: photos on the volume, push subscriptions, and the other people's phones (each wiped on its next contact, like SYNC-54). **First:** the format of the data download ([ACC-43](spec.md#26-your-own-account)) is written into [chapter 8](spec.md#8-non-functional), and "removed within 30 days" is squared with backups that are kept for 12 months ([open points](#open-points-for-the-author)).
+**Scope:** change email with code to the new address and notice to the old; hand the family over; the owner leaving after hand-over; delete account (data download, type DELETE, data removed at once from the app and its database and gone from the backups within 30 days); delete the whole family. The delete-family core exists since M1a; here it also reaches what's outside the database: photos on the volume, push subscriptions, and the other people's phones (each wiped on its next contact, like SYNC-54). **First:** the format of the data download ([ACC-43](spec.md#26-your-own-account)) is written into [chapter 8](spec.md#8-non-functional).
 
 **Requirements:** [ACC-02](spec.md#22-who-can-do-what) (hand over, delete family), [ACC-41](spec.md#26-your-own-account), [ACC-43](spec.md#26-your-own-account), [ACC-44](spec.md#26-your-own-account), [ACC-52](spec.md#27-managing-the-family-owner), [ACC-53](spec.md#27-managing-the-family-owner) (owner), [ACC-33](spec.md#25-signing-in-codes-and-passwords) (email-change code).
 
@@ -546,7 +546,7 @@ Photos (M10) can swap places with anything after M5a. Notifications (M11) can sw
 **Try it**
 1. Change your email: the old one keeps working until you enter the code from the new one, and the old inbox gets a notice.
 2. Tap Leave the family as owner: you must pick a new owner first. Hand over to Maria; she can now invite, you can't.
-3. As Diego, download the family's data, then delete his account; his dishes stay.
+3. As Diego, download the family's data, then delete his account; his dishes stay and show "a former member" where his name was.
 4. In a seed-demo family, delete the whole family and check nothing is left: no rows, no photos on the volume, no push subscriptions, and the others' phones wiped on their next contact.
 
 **Screens to accept:** Change email, hand over, Delete account and data, Delete the whole family (from "Family Settings" and "More Screens").
@@ -583,4 +583,4 @@ Raised by [milestones-review.md](milestones-review.md) on 2026-11-15. Each chang
 3. **What "the outbox format never changes" allows** ([sync contract §7](sync-contract.md#7-versions-and-sessions)). The format is frozen at M4b, but X3, X4 and X7 are first proven in M7. Every operation carries `v`: the rule could instead be that the server accepts every `v` ever released, which is what the contract tests prove, with a new `v` needing an ADR. Either way, say whether a new optional field or a new operation type counts as a change.
 4. **How Undo works** after Clear list (M2b) and Clear this week (M8): the lines come back with their old ids and a new counter, or as new lines. Needed before M2b.
 5. **Do groceries ignore accents,** as dish names do (REC-11, DOM-12)? Needed before M5a.
-6. **"Removed within 30 days" (ACC-43) against backups kept for 12 months.** Either the terms text (M1a) says backups age out within a year, or the retention changes.
+6. ~~**"Removed within 30 days" (ACC-43) against backups kept for 12 months.** Either the terms text (M1a) says backups age out within a year, or the retention changes.~~ Decided by the author on 2026-12-03, and confirmed on 2026-12-04: the retention changes. Backups keep 30 daily snapshots and nothing older, so data deleted from the app is gone from them within 30 days, and ACC-43 now says it is removed at once from the app and its database ([spec decisions log](spec.md#decisions-log)).
