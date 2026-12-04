@@ -53,6 +53,7 @@ Intent: [intent.md](intent.md) · Stack review: [approach-review.md](approach-re
 | 2026-11-24 | **"Served 5 times" counts the plan, not cooking.** A dish is served once for each planned dish of it in a non-skipped slot dated today or earlier, and "last" is the latest such date (RATE-07). The app never records that a dish was cooked (DOM-26). |
 | 2026-11-30 | **Only the current Chrome is supported** (the author). The M0 spike found the family's phone on Chrome 158, the current release, which keeps updating itself. No older browser version is supported or tested, so there's no minimum version to keep working and no test against an older Chrome. |
 | 2026-11-30 | **The family's phone is a Galaxy A54 5G**, not a Galaxy A5 (the author). The M0 spike found it: Android 17, current Chrome, 384 CSS px wide. The documents name the A54 from now on, and 360 px stays the narrowest width the app is designed for. Earlier entries in this log keep the name they were written with. |
+| 2026-12-04 | **A password is at most 128 characters** (the author, LIM-18). ACC-32 had only a minimum, and the 64 KB request limit would still let a 60,000-character password reach the hasher, which spends CPU on whatever it is given. 128 is far above what anyone types and holds a password manager's output. The length is counted as a person sees it (SEC-03), and the password itself is never trimmed or changed. |
 
 ## Chapters
 
@@ -279,6 +280,7 @@ Confirmed as written by the author, 2026-10-08. Limits do two jobs. **Product li
 | LIM-15 | Templates | 30 | |
 | LIM-16 | Dish photo upload | up to 10 MB, JPEG, PNG, WebP or HEIC, stored resized | Safety limit and storage on the VM. |
 | LIM-17 | Other free text | dish description 500 characters; ingredient note 100; "Food I don't eat" 200; email address 254 | Safety limit (SEC-01). |
+| LIM-18 | Password | at most 128 characters (the minimum is in ACC-32) | Safety limit. The server hashes whatever it's given, and the 64 KB request limit alone would let a 60,000-character password through. Counted as a person sees it (SEC-03), but a password is never trimmed or changed. |
 
 ### 0.4 Not in the model yet (later chapters decide)
 
@@ -509,7 +511,7 @@ Everyone in the family has their own account and signs in with email and passwor
 |---|---|
 | ACC-30 | MUST: sign in with email and password. "Show" reveals the password. |
 | ACC-31 | MUST: after 5 wrong passwords, the account is locked for 15 minutes. The message doesn't reveal whether the email exists: an email with no account gets the same messages after the same number of tries, including the lockout message, in about the same time. |
-| ACC-32 | MUST: passwords have at least 8 characters, a number, and upper- and lower-case letters, with the live checklist and strength bar from the designs. |
+| ACC-32 | MUST: passwords have at least 8 characters, a number, and upper- and lower-case letters, and at most 128 characters (LIM-18), with the live checklist and strength bar from the designs. The checklist shows the limit too. |
 | ACC-33 | MUST: emailed codes have 6 digits, expire after 15 minutes, can be resent after 60 seconds, and stop working after 5 wrong tries. The same screen is used for resetting a password and changing an email. (Joining needs no code: the invite link already proves the email.) |
 | ACC-34 | MUST: **forgot password**: email, then code, then new password, then signed in. Resetting the password signs out every other device. "Send code" says the same thing whether or not the email has an account. |
 | ACC-35 | MUST: a session lasts 30 days from the last contact with the server (SYNC-50). Signing out ends it on this device (SYNC-53). |
@@ -1121,7 +1123,7 @@ The app is on the public internet, and its code is public (the author, 2026-11-1
 
 | ID | Requirement |
 |---|---|
-| SEC-01 | MUST: the server checks **every** field of every request against its type and the limits table (LIM-01 to LIM-17), whatever the app sent. A request that fails is refused as a whole with a short reason per field ("Name: up to 80 characters"), and nothing is saved. |
+| SEC-01 | MUST: the server checks **every** field of every request against its type and the limits table (LIM-01 to LIM-18), whatever the app sent. A request that fails is refused as a whole with a short reason per field ("Name: up to 80 characters"), and nothing is saved. |
 | SEC-02 | MUST: the server refuses oversized requests before reading them in full: 64 KB for ordinary requests, 256 KB and 500 changes for a sync batch, 10 MB for a photo (LIM-16). |
 | SEC-03 | MUST: text is trimmed, stored in one Unicode form (NFC), and stripped of invisible control characters (line breaks are kept only in steps and descriptions). Lengths count characters as a person sees them, so emoji and accented letters work. |
 | SEC-04 | MUST: no database query is ever built by joining text. Every value reaches the database as a parameter, so a dish named `Robert'); DROP TABLE Dishes;--` is just a dish with an odd name. |
