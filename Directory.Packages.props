@@ -30,15 +30,16 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
   </ItemGroup>
 
-  <!-- EF Core stays on 10.x until EFCore.NamingConventions supports 11 (ADR 13). -->
+  <!-- EF Core, the Npgsql provider and EFCore.NamingConventions change major version together:
+       the last two only work with the EF Core they were built for (ADR 13). -->
   <ItemGroup Label="Data">
-    <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
-    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
-    <!-- The provider only sets a minimum (10.0.4). Pinning the latest patch keeps every
-         project on the same EF Core, with its fixes. -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.15" />
+    <PackageVersion Include="EFCore.NamingConventions" Version="11.0.0" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
+    <!-- The provider only sets a minimum. Pinning the latest patch here keeps every project
+         on the same EF Core, with its fixes. -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup Label="ServiceDefaults">
