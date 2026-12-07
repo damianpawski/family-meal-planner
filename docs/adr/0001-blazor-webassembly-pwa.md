@@ -34,4 +34,4 @@ Status: **Accepted** 2026-11-18 · written 2026-11-12 · decided 2026-10-06, mov
 - The Content Security Policy must allow `'wasm-unsafe-eval'` ([ADR 14](0014-security-headers-in-the-app.md)).
 - Code that runs in the service worker can't be .NET. The sender that empties the outbox after the app is closed is a small JavaScript file ([architecture §3](../../spec/architecture.md#3-client-storage-and-sync)), which is why outbox operations are plain JSON.
 - The browser's local store is reached through JavaScript interop (ADR 4, written in M2a).
-- EF Core can't follow .NET 11 straight away ([ADR 13](0013-snake-case-database-names.md)).
+- EF Core couldn't follow .NET 11 straight away; it moved to 11 on 2026-12-07 ([ADR 13](0013-snake-case-database-names.md)).
