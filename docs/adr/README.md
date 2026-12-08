@@ -15,7 +15,7 @@ A record is **Proposed** until the author agrees with it, and can still be edite
 | 7 | [Aspire for local development, Docker Compose in production](0007-aspire-locally-compose-in-production.md) | Accepted |
 | 8 | One unit kind per grocery, amounts stored in base units | Written in M2a |
 | 9 | The live shopping list built from item sources | Written in M7 |
-| 10 | Family id in every key and foreign key | Written in M1a |
+| 10 | [Family id in every key and foreign key](0010-family-id-in-every-key.md) | Proposed |
 | 11 | No step timers in v1 | Written in M9 |
 | 12 | [Licence policy and supply chain](0012-licence-and-supply-chain.md) | Accepted |
 | 13 | [snake_case database names through EFCore.NamingConventions](0013-snake-case-database-names.md) | Accepted |
