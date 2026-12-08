@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- Only for the EF Core tools that generate migrations (dotnet ef migrations add); never shipped. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">

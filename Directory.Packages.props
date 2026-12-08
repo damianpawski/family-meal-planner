@@ -30,10 +30,11 @@
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="11.0.0" />
   </ItemGroup>
 
-  <!-- EF Core, the Npgsql provider and EFCore.NamingConventions change major version together:
-       the last two only work with the EF Core they were built for (ADR 13). -->
+  <!-- EF Core, the Npgsql provider, EFCore.NamingConventions and the Identity store change major
+       version together: the last three only work with the EF Core they were built for (ADR 13). -->
   <ItemGroup Label="Data">
     <PackageVersion Include="EFCore.NamingConventions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
     <!-- The provider only sets a minimum. Pinning the latest patch here keeps every project
