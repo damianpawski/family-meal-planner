@@ -66,6 +66,17 @@ public partial class MealPlannerDbContext(DbContextOptions<MealPlannerDbContext>
             FilterRows.MakeGenericMethod(table).Invoke(this, [builder]);
         }
 
+        // A record's counter changes on every write of it, so it is the concurrency token too
+        // and no version column is needed (architecture §2).
+        var stampedTables = builder.Model.GetEntityTypes()
+            .Select(entityType => entityType.ClrType)
+            .Where(type => type.IsAssignableTo(typeof(IStampedRecord)))
+            .ToList();
+        foreach (var table in stampedTables)
+        {
+            builder.Entity(table).Property(nameof(IStampedRecord.Counter)).IsConcurrencyToken();
+        }
+
         builder.Entity<Family>().HasQueryFilter(family => family.Id == CurrentFamilyId);
         // Only the write path moves the counter, with its own statement. A family saved with
         // an old value in memory must not put it back.

@@ -13,6 +13,7 @@ Status: **Proposed** · written 2026-12-08 · decided 2026-10-06 (architecture d
 - **Every write of a family starts by locking its row** (`SELECT … FOR UPDATE`), then takes the next value of the family's change counter. Every record the transaction changes gets that one value and who wrote it, and every record it deletes leaves a tombstone with the same value. Background jobs and `mealplanner` commands do the same.
 - **There is one way to do it in code:** `WriteAsync` on the database context, and `CreateFamilyAsync` for a new family, which has no row to lock yet. `SaveChanges` refuses a family's rows outside them.
 - **A write starts with nothing loaded** and reads inside the transaction, so it sees the family as it is once the lock is held.
+- **A record's counter is also its EF Core concurrency token,** so an online edit based on an older value is refused and no version column is needed (SYNC-20).
 
 ## Alternatives considered
 

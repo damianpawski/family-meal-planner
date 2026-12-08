@@ -87,6 +87,26 @@ public sealed class FamilyWriteTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task SYNC_20_a_save_based_on_an_older_counter_is_refused()
+    {
+        var family = await CreateFamilyAsync();
+        var dish = NewDish(family, "Soup");
+        await WriteAsync(family, db => AddAsync(db, dish));
+        var seen = dish.Counter;
+        await WriteAsync(family, async db => (await db.Set<TestDish>().SingleAsync(Cancellation)).Name = "Broth");
+
+        // As a handler will: save against the counter the person saw, not the one just read.
+        await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => WriteAsync(family, async db =>
+        {
+            var current = await db.Set<TestDish>().SingleAsync(Cancellation);
+            db.Entry(current).Property(d => d.Counter).OriginalValue = seen;
+            current.Name = "Stew";
+        }));
+
+        Assert.Equal("Broth", (await ReadDishesAsync(family)).Single().Name);
+    }
+
+    [Fact]
     public async Task Parallel_writes_to_one_family_get_distinct_counters_and_never_deadlock()
     {
         var family = await CreateFamilyAsync();
@@ -142,7 +162,8 @@ public sealed class FamilyWriteTests(PostgresFixture postgres)
         await WriteAsync(theirs, db => AddAsync(db, dish));
 
         // Their record's id under our family, without having read it.
-        var forged = new TestDish { Id = dish.Id, FamilyId = ours, Name = "Mine now" };
+        // The counter is right, so only the family can stop it.
+        var forged = new TestDish { Id = dish.Id, FamilyId = ours, Name = "Mine now", Counter = dish.Counter };
         await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => WriteAsync(ours, db =>
         {
             db.Update(forged);
