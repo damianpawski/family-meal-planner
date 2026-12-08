@@ -1,4 +1,3 @@
-using MealPlanner.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace MealPlanner.IntegrationTests.Data;
@@ -11,9 +10,7 @@ public sealed class MigrationTests(PostgresFixture postgres)
     [Fact]
     public void Model_has_no_changes_the_migrations_miss()
     {
-        var options = new DbContextOptionsBuilder<MealPlannerDbContext>();
-        options.UseMealPlannerDatabase(postgres.ConnectionString);
-        using var db = new MealPlannerDbContext(options.Options);
+        using var db = postgres.CreateDbContext();
 
         Assert.False(db.Database.HasPendingModelChanges());
     }
