@@ -39,6 +39,17 @@ public sealed class FamilyKeyTests(PostgresFixture postgres)
         });
     }
 
+    // ADR 6, read from the model for the same reason. The family itself is filtered by its id.
+    [Fact]
+    public void Every_family_table_is_filtered_to_the_current_family()
+    {
+        using var db = postgres.CreateDbContext();
+
+        var filtered = db.Model.GetEntityTypes().Where(table => IsFamilyTable(table) || table.ClrType == typeof(Family));
+
+        Assert.All(filtered, table => Assert.NotEmpty(table.GetDeclaredQueryFilters()));
+    }
+
     private static IEnumerable<string> Names(IReadOnlyList<IProperty> properties) => properties.Select(property => property.Name);
 
     // Every type but these, so a new table is held to the rules until someone says here that

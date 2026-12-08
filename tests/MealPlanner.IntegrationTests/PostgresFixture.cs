@@ -1,5 +1,6 @@
 using MealPlanner.Data;
 using MealPlanner.IntegrationTests;
+using MealPlanner.IntegrationTests.Data;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
@@ -22,6 +23,14 @@ public sealed class PostgresFixture : IAsyncLifetime
     public string ConnectionStringFor(string database) =>
         new NpgsqlConnectionStringBuilder(ConnectionString) { Database = database }.ConnectionString;
 
+    /// <summary>A context on the app's model with the test tables added, in its own database.</summary>
+    internal TestModelDbContext CreateTestModelDbContext()
+    {
+        var options = new DbContextOptionsBuilder<MealPlannerDbContext>();
+        options.UseMealPlannerDatabase(ConnectionStringFor("test_model"));
+        return new TestModelDbContext(options.Options);
+    }
+
     /// <summary>A new context on the app's migrated database.</summary>
     public MealPlannerDbContext CreateDbContext()
     {
@@ -36,6 +45,10 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
+
+        // Here, once, so test classes that run in parallel don't create it at the same time.
+        await using var testModel = CreateTestModelDbContext();
+        await testModel.Database.EnsureCreatedAsync();
     }
 
     public ValueTask DisposeAsync() => _container.DisposeAsync();
