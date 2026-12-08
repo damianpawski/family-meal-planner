@@ -17,7 +17,7 @@ Each task's own pull request marks its row done, so the row reaches `main` toget
 | 1. Spec: accessibility rules, the password limit and ACC-43 | Done | #24 |
 | 2. Chapter 8: the terms text (ACC-22) | To do | |
 | 3. EF Core 11 | Done | #25 |
-| 4. Accounts, families, people and invites: tables and keys | To do | |
+| 4. Accounts, families, people and invites: tables and keys | Done | #26 |
 | 5. The write path and family isolation | To do | |
 | 6. Request rules and the abuse harness | To do | |
 | 7. Email and the public base URL | To do | |
