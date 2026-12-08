@@ -5,7 +5,7 @@ Status: **Proposed** · written 2026-12-08 · decided 2026-10-13 ([architecture 
 ## Context
 
 - Nothing one family owns may be read or changed by someone in another (DOM-10, SEC-06).
-- A query filter on reads (ADR 6, written in M1a task 5) can't stop a link: a row of one family can hold the id of another family's record, and hand-written SQL, such as the grocery upsert, goes round the filter.
+- A query filter on reads ([ADR 6](0006-family-isolation-through-a-query-filter.md)) can't stop a link: a row of one family can hold the id of another family's record, and hand-written SQL, such as the grocery upsert, goes round the filter.
 - A person can leave or be removed and keeps their account (ACC-51, ACC-54), while records still say who changed them.
 
 ## Decision

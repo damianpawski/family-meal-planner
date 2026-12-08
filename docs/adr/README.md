@@ -10,8 +10,8 @@ A record is **Proposed** until the author agrees with it, and can still be edite
 | 2 | [One origin and cookie authentication over JWTs](0002-one-origin-cookie-auth.md) | Accepted |
 | 3 | Offline edits limited to shopping in v1 | Written in M2a |
 | 4 | IndexedDB over SQLite in WebAssembly | Written in M2a |
-| 5 | Change feed with a per-family counter under a row lock | Written in M1a |
-| 6 | Family isolation through a global query filter | Written in M1a |
+| 5 | [Change feed with a per-family counter under a row lock](0005-change-feed-under-a-family-lock.md) | Proposed |
+| 6 | [Family isolation through a global query filter](0006-family-isolation-through-a-query-filter.md) | Proposed |
 | 7 | [Aspire for local development, Docker Compose in production](0007-aspire-locally-compose-in-production.md) | Accepted |
 | 8 | One unit kind per grocery, amounts stored in base units | Written in M2a |
 | 9 | The live shopping list built from item sources | Written in M7 |
