@@ -94,11 +94,6 @@ public partial class MealPlannerDbContext
 
     private void StampFamilyRows()
     {
-        if (_writeCounter is not { } counter)
-        {
-            return;
-        }
-
         // A copy of the entries, because stamping a deletion adds one.
         foreach (var entry in ChangeTracker.Entries().Where(e => e.State != EntityState.Unchanged).ToList())
         {
@@ -114,6 +109,9 @@ public partial class MealPlannerDbContext
                 continue;
             }
 
+            // Otherwise the row would carry no counter value and no phone would ever pull it.
+            var counter = _writeCounter ?? throw new InvalidOperationException(
+                $"A family's rows are saved only by {nameof(WriteAsync)} or {nameof(CreateFamilyAsync)}.");
             if (familyId != CurrentFamilyId)
             {
                 throw new InvalidOperationException("A write can't change another family's rows.");
