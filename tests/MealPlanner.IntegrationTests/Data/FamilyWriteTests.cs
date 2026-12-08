@@ -109,6 +109,19 @@ public sealed class FamilyWriteTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Saving_a_familys_row_outside_a_write_is_refused()
+    {
+        var family = await CreateFamilyAsync();
+        await using var db = postgres.CreateTestModelDbContext();
+        db.UseFamily(family);
+        db.Add(NewDish(family, "Soup"));
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync(Cancellation));
+
+        Assert.Empty(await ReadDishesAsync(family));
+    }
+
+    [Fact]
     public async Task DOM_10_write_cannot_set_another_familys_id()
     {
         var ours = await CreateFamilyAsync();

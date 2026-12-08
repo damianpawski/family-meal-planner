@@ -38,10 +38,15 @@ public sealed class FamilyIsolationTests(PostgresFixture postgres)
         var ours = await AddFamilyWithDishAsync();
         var theirs = await AddFamilyWithDishAsync();
         await using var db = postgres.CreateTestModelDbContext();
+        db.UseFamily(ours.FamilyId);
 
-        db.Add(new TestIngredient { FamilyId = ours.FamilyId, DishId = theirs.Id });
-
-        var failure = await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync(Cancellation));
+        var failure = await Assert.ThrowsAsync<DbUpdateException>(() => db.WriteAsync(
+            () =>
+            {
+                db.Add(new TestIngredient { FamilyId = ours.FamilyId, DishId = theirs.Id });
+                return Task.CompletedTask;
+            },
+            Cancellation));
         var refusal = Assert.IsType<PostgresException>(failure.InnerException);
         Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, refusal.SqlState);
     }
@@ -55,9 +60,16 @@ public sealed class FamilyIsolationTests(PostgresFixture postgres)
     private async Task<TestDish> AddFamilyWithDishAsync()
     {
         await using var db = postgres.CreateTestModelDbContext();
-        var family = db.Add(new Family { Name = "Rivera", TimeZone = "Europe/Warsaw" }).Entity;
-        var dish = db.Add(new TestDish { FamilyId = family.Id, Name = "Soup" }).Entity;
-        await db.SaveChangesAsync(Cancellation);
+        var family = new Family { Name = "Rivera", TimeZone = "Europe/Warsaw" };
+        var dish = new TestDish { FamilyId = family.Id, Name = "Soup" };
+        await db.CreateFamilyAsync(
+            family,
+            () =>
+            {
+                db.Add(dish);
+                return Task.CompletedTask;
+            },
+            Cancellation);
         return dish;
     }
 }
