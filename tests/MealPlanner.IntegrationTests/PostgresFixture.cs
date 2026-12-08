@@ -22,13 +22,19 @@ public sealed class PostgresFixture : IAsyncLifetime
     public string ConnectionStringFor(string database) =>
         new NpgsqlConnectionStringBuilder(ConnectionString) { Database = database }.ConnectionString;
 
+    /// <summary>A new context on the app's migrated database.</summary>
+    public MealPlannerDbContext CreateDbContext()
+    {
+        var options = new DbContextOptionsBuilder<MealPlannerDbContext>();
+        options.UseMealPlannerDatabase(ConnectionString);
+        return new MealPlannerDbContext(options.Options);
+    }
+
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
 
-        var options = new DbContextOptionsBuilder<MealPlannerDbContext>();
-        options.UseMealPlannerDatabase(ConnectionString);
-        await using var db = new MealPlannerDbContext(options.Options);
+        await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
     }
 
