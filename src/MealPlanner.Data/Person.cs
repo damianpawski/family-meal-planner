@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace MealPlanner.Data;
 
 /// <summary>Someone's membership of a family (ADR 10).</summary>
-public sealed class Person : IFamilyRow
+public sealed class Person : IFamilyRecord
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
 

@@ -5,22 +5,30 @@ namespace MealPlanner.IntegrationTests.Data;
 
 // Stand-ins for the family tables of later milestones, with a real link between them. The
 // app never sees them.
-internal sealed class TestDish : IFamilyRow
+internal sealed class TestDish : IFamilyRecord
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
     public required Guid FamilyId { get; init; }
 
     public required string Name { get; set; }
+
+    public long Counter { get; set; }
+
+    public Guid? UpdatedBy { get; set; }
 }
 
-internal sealed class TestIngredient : IFamilyRow
+internal sealed class TestIngredient : IFamilyRecord
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
     public required Guid FamilyId { get; init; }
 
     public required Guid DishId { get; init; }
+
+    public long Counter { get; set; }
+
+    public Guid? UpdatedBy { get; set; }
 }
 
 internal sealed class TestModelDbContext(DbContextOptions<MealPlannerDbContext> options) : MealPlannerDbContext(options)

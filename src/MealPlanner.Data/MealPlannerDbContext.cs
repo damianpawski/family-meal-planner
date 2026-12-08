@@ -2,6 +2,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace MealPlanner.Data;
 
@@ -10,13 +11,14 @@ namespace MealPlanner.Data;
 /// roles: the owner is a flag on <see cref="Person"/>. Not sealed, so the integration tests
 /// can add stand-ins for tables that later milestones bring.
 /// </summary>
-public class MealPlannerDbContext(DbContextOptions<MealPlannerDbContext> options)
+public partial class MealPlannerDbContext(DbContextOptions<MealPlannerDbContext> options)
     : IdentityUserContext<Account, Guid>(options)
 {
     private static readonly MethodInfo FilterRows =
         typeof(MealPlannerDbContext).GetMethod(nameof(FilterByFamily), BindingFlags.Instance | BindingFlags.NonPublic)!;
 
     private Guid? _familyId;
+    private Guid? _personId;
 
     // Throws rather than matching nothing or everything, so a query that runs before anyone
     // said which family it is for can't pass unnoticed (ADR 6).
@@ -27,7 +29,9 @@ public class MealPlannerDbContext(DbContextOptions<MealPlannerDbContext> options
     /// Says which family this context works for: the one of the signed-in person, or the one a
     /// <c>mealplanner</c> command names. It can't be changed afterwards.
     /// </summary>
-    public void UseFamily(Guid familyId)
+    /// <param name="familyId">The family.</param>
+    /// <param name="personId">Who is signed in, to record who wrote; empty for the system.</param>
+    public void UseFamily(Guid familyId, Guid? personId = null)
     {
         if (_familyId is not null)
         {
@@ -35,6 +39,7 @@ public class MealPlannerDbContext(DbContextOptions<MealPlannerDbContext> options
         }
 
         _familyId = familyId;
+        _personId = personId;
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
@@ -62,9 +67,19 @@ public class MealPlannerDbContext(DbContextOptions<MealPlannerDbContext> options
         }
 
         builder.Entity<Family>().HasQueryFilter(family => family.Id == CurrentFamilyId);
+        // Only the write path moves the counter, with its own statement. A family saved with
+        // an old value in memory must not put it back.
+        builder.Entity<Family>().Property(family => family.ChangeCounter).Metadata
+            .SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
     }
 
     private void FilterByFamily<TRow>(ModelBuilder builder)
-        where TRow : class, IFamilyRow =>
+        where TRow : class, IFamilyRow
+    {
         builder.Entity<TRow>().HasQueryFilter(row => row.FamilyId == CurrentFamilyId);
+        // Puts the family into the WHERE of every update and delete. The primary key is the
+        // id alone, so a record built by hand with another family's id would otherwise be
+        // saved over that family's row.
+        builder.Entity<TRow>().Property(row => row.FamilyId).IsConcurrencyToken();
+    }
 }

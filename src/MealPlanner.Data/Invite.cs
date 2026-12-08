@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace MealPlanner.Data;
 
 /// <summary>An emailed invitation for one address to join a family (ACC-20).</summary>
-public sealed class Invite : IFamilyRow
+public sealed class Invite : IFamilyRecord
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
 

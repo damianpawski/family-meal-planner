@@ -1,6 +1,6 @@
 namespace MealPlanner.Data;
 
-public sealed class Family
+public sealed class Family : IStampedRecord
 {
     public Guid Id { get; init; } = Guid.CreateVersion7();
 
@@ -20,6 +20,5 @@ public sealed class Family
     /// <summary>The counter of the last change to the family's own settings.</summary>
     public long Counter { get; set; }
 
-    /// <summary>A person's id, or empty for the system. A label, not a link (ADR 10).</summary>
     public Guid? UpdatedBy { get; set; }
 }
