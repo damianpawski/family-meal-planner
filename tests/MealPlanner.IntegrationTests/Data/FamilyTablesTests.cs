@@ -72,9 +72,9 @@ public sealed class FamilyTablesTests(PostgresFixture postgres)
         await db.SaveChangesAsync(Cancellation);
 
         await using var stored = postgres.CreateDbContext();
-        var storedFamily = await stored.Set<Family>().SingleAsync(f => f.Id == family.Id, Cancellation);
-        var storedMaria = await stored.Set<Person>().SingleAsync(p => p.Id == maria.Id, Cancellation);
-        var storedInvite = await stored.Set<Invite>().SingleAsync(i => i.Id == invite.Id, Cancellation);
+        var storedFamily = await stored.Set<Family>().IgnoreQueryFilters().SingleAsync(f => f.Id == family.Id, Cancellation);
+        var storedMaria = await stored.Set<Person>().IgnoreQueryFilters().SingleAsync(p => p.Id == maria.Id, Cancellation);
+        var storedInvite = await stored.Set<Invite>().IgnoreQueryFilters().SingleAsync(i => i.Id == invite.Id, Cancellation);
         Assert.Equal(diego.Id, storedFamily.UpdatedBy);
         Assert.Equal((family.Id, diego.Id), (storedMaria.FamilyId, storedMaria.UpdatedBy));
         Assert.Equal(
@@ -98,16 +98,16 @@ public sealed class FamilyTablesTests(PostgresFixture postgres)
         await db.SaveChangesAsync(Cancellation);
 
         // A plain DELETE, so the database's cascades do the work, not EF Core's tracking.
-        await db.Set<Family>().Where(f => f.Id == deleted.Id).ExecuteDeleteAsync(Cancellation);
+        await db.Set<Family>().IgnoreQueryFilters().Where(f => f.Id == deleted.Id).ExecuteDeleteAsync(Cancellation);
 
         Assert.Equal((0, 0, 0), await CountRowsAsync(db, deleted));
         Assert.Equal((1, 1, 1), await CountRowsAsync(db, kept));
     }
 
     private static async Task<(int People, int Invites, int Tombstones)> CountRowsAsync(MealPlannerDbContext db, Family family) =>
-        (await db.Set<Person>().CountAsync(p => p.FamilyId == family.Id, Cancellation),
-         await db.Set<Invite>().CountAsync(i => i.FamilyId == family.Id, Cancellation),
-         await db.Set<Tombstone>().CountAsync(t => t.FamilyId == family.Id, Cancellation));
+        (await db.Set<Person>().IgnoreQueryFilters().CountAsync(p => p.FamilyId == family.Id, Cancellation),
+         await db.Set<Invite>().IgnoreQueryFilters().CountAsync(i => i.FamilyId == family.Id, Cancellation),
+         await db.Set<Tombstone>().IgnoreQueryFilters().CountAsync(t => t.FamilyId == family.Id, Cancellation));
 
     private static async Task AssertUniqueViolationAsync(MealPlannerDbContext db, string index)
     {

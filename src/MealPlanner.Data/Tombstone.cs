@@ -7,7 +7,7 @@ namespace MealPlanner.Data;
 /// The record of a deletion, so a phone that still holds the deleted record can remove it
 /// (sync contract §6).
 /// </summary>
-public sealed class Tombstone
+public sealed class Tombstone : IFamilyRow
 {
     public required Guid FamilyId { get; init; }
 
