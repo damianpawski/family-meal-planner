@@ -7,8 +7,8 @@ namespace MealPlanner.IntegrationTests;
 
 /// <summary>
 /// Endpoints that exist only in tests, to give the server's guardrails something to act on:
-/// one that reads a body, one that takes a validated request and one that fails. The app has no code that maps them; only the
-/// test fixture adds them, through this filter.
+/// one that reads a body, some that take a validated request and one that fails. The app
+/// has no code that maps them; only the test fixture adds them, through this filter.
 /// </summary>
 internal sealed class TestEndpoints : IStartupFilter
 {
@@ -31,12 +31,18 @@ internal sealed class TestEndpoints : IStartupFilter
             await request.Body.CopyToAsync(body, cancellationToken);
             return Results.Text(body.Length.ToString(System.Globalization.CultureInfo.InvariantCulture));
         });
-        // Takes a request type with limits, which are checked before this runs, and answers with
-        // what it was given, to show what the server did to it.
+        // Take request types with limits, which are checked before these run, and answer with
+        // what they were given, to show what the server did to it.
         endpoints.MapPost("/test/profile", (TestProfile profile, TestCalls calls) =>
         {
             calls.Record();
             return Results.Ok(profile);
+        });
+        endpoints.MapPost("/test/raw", (TestRaw raw) => Results.Ok(raw));
+        endpoints.MapPost("/test/credentials", (TestCredentials credentials, TestCalls calls) =>
+        {
+            calls.Record();
+            return Results.Ok(credentials);
         });
         endpoints.MapGet("/test/throw", IResult () => throw new InvalidOperationException(SecretDetail));
 

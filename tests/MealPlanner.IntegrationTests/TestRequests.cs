@@ -8,6 +8,12 @@ internal sealed record TestProfile(
     [property: TextLength(Limits.NameCharacters)] string Name,
     [property: TextLength(Limits.NameCharacters)] string Parent);
 
+internal sealed record TestRaw(Secret Value);
+
+internal sealed record TestCredentials(
+    [property: TokenShape] Secret Token,
+    [property: PasswordLength] Password Password);
+
 /// <summary>Counts how often a test endpoint's handler ran, which a refused request must not do.</summary>
 internal sealed class TestCalls
 {
