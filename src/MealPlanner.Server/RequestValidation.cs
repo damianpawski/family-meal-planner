@@ -18,7 +18,11 @@ internal static class RequestValidation
         // A field the request type doesn't have is refused instead of ignored, so "owner": true
         // can't ride along on a request that was never meant to take it (SEC-06).
         services.ConfigureHttpJsonOptions(options =>
-            options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
+        {
+            options.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
+            // Before validation, so the limits count the text as it will be stored (SEC-03).
+            options.SerializerOptions.Converters.Add(new TextJsonConverter());
+        });
         return services;
     }
 }
