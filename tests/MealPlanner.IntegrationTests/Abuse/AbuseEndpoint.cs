@@ -16,8 +16,17 @@ internal sealed record AbuseEndpoint(string Method, string Pattern)
     /// <summary>A path the suite can call, for a pattern that has a parameter in it.</summary>
     public string SamplePath { get; init; } = Pattern;
 
+    /// <summary>A body the endpoint accepts, as JSON. The suite spoils it field by field. Null for an endpoint that reads none.</summary>
+    public string? ValidBody { get; init; }
+
+    /// <summary>Cases only this endpoint has, such as another family's ids (SEC-06).</summary>
+    public IReadOnlyList<AbuseCase> Extra { get; init; } = [];
+
     public static AbuseEndpoint TakesNoInput(string method, string pattern, string? samplePath = null) =>
         new(method, pattern) { SamplePath = samplePath ?? pattern };
+
+    public static AbuseEndpoint TakesJson(string method, string pattern, string validBody, string? samplePath = null) =>
+        new(method, pattern) { SamplePath = samplePath ?? pattern, ValidBody = validBody };
 }
 
 /// <summary>The API's endpoints, each with how to attack it.</summary>
