@@ -10,7 +10,7 @@ namespace MealPlanner.IntegrationTests;
 /// one that reads a body, some that take a validated request and one that fails. The app
 /// has no code that maps them; only the test fixture adds them, through this filter.
 /// </summary>
-internal sealed class TestEndpoints : IStartupFilter
+internal sealed class TestEndpoints(IEnumerable<ExtraTestEndpoints> extra, TestRoutes routes) : IStartupFilter
 {
     // The name UseRouting stores its route builder under; the app's own endpoints are added to
     // the same one, so these sit inside the app's middleware like any other endpoint.
@@ -23,6 +23,7 @@ internal sealed class TestEndpoints : IStartupFilter
     {
         app.UseRouting();
         var endpoints = (IEndpointRouteBuilder)app.Properties[RouteBuilderKey]!;
+        routes.Builder = endpoints;
 
         // Reads the whole body, which is when Kestrel refuses one over its limit.
         endpoints.MapPost("/test/echo", async (HttpRequest request, CancellationToken cancellationToken) =>
@@ -45,7 +46,23 @@ internal sealed class TestEndpoints : IStartupFilter
             return Results.Ok(credentials);
         });
         endpoints.MapGet("/test/throw", IResult () => throw new InvalidOperationException(SecretDetail));
+        foreach (var more in extra)
+        {
+            more.Map(endpoints);
+        }
 
         next(app);
     };
+}
+
+/// <summary>Endpoints that one test adds to the server, such as an API endpoint the abuse suite hasn't been told about.</summary>
+internal sealed record ExtraTestEndpoints(Action<IEndpointRouteBuilder> Map);
+
+/// <summary>
+/// The route builder the test endpoints are mapped on. Its endpoints aren't among the ones the
+/// server registers for itself, so whoever lists endpoints has to ask for both.
+/// </summary>
+internal sealed class TestRoutes
+{
+    public IEndpointRouteBuilder? Builder { get; set; }
 }
