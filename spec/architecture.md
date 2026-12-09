@@ -22,6 +22,7 @@ Local dev: Aspire AppHost runs the same pieces + Mailpit, with the Aspire dashbo
 - **One origin.** The ASP.NET Core app hosts both the WASM files and the API, so there's no CORS and cookies stay first-party. **ADR**
 - **Components in a Razor Class Library**, so a MAUI Blazor Hybrid shell can reuse them later.
 - **Vertical slices** on the server: `Features/<Area>/<UseCase>/` holds the endpoint, request, handler, validator and its tests. Shared domain types live in `Domain/`. EF Core is used only on the server.
+- **Requests and limits in `MealPlanner.Contracts`**, a small project with no dependencies. It holds the limit constants, the request and response records and the validation attributes, so the server and the app check the same numbers (§4) and the app never depends on server code. The server references it from M1a task 6; the UI project does when its first screen needs a limit. Checked in M1a task 6: the server's validation generator finds request records in it.
 - **Proxies:** the app runs behind a proxy everywhere it's reachable from a phone (the tunnel locally, Caddy in production), so it reads `X-Forwarded-For`, `-Proto` and `-Host` only from the proxies named in a setting. The setting defaults to loopback, which fits the tunnel; in production it names the Compose network, because Caddy runs in its own container and doesn't reach the app from loopback. Without that, every request looks like plain HTTP from one address, which breaks HTTPS redirection and per-address rate limiting.
 
 ## 2. Data and identity

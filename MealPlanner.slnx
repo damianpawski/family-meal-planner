@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/MealPlanner.AppHost/MealPlanner.AppHost.csproj" />
     <Project Path="src/MealPlanner.Client/MealPlanner.Client.csproj" />
+    <Project Path="src/MealPlanner.Contracts/MealPlanner.Contracts.csproj" />
     <Project Path="src/MealPlanner.Data/MealPlanner.Data.csproj" />
     <Project Path="src/MealPlanner.Server/MealPlanner.Server.csproj" />
     <Project Path="src/MealPlanner.ServiceDefaults/MealPlanner.ServiceDefaults.csproj" />
