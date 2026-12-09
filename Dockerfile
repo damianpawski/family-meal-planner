@@ -26,6 +26,7 @@ RUN test -n "$VERSION" -a -n "$COMMIT_DATE" \
 COPY global.json nuget.config Directory.Build.props Directory.Packages.props BannedSymbols.txt .editorconfig ./
 COPY src/MealPlanner.Server src/MealPlanner.Server
 COPY src/MealPlanner.Client src/MealPlanner.Client
+COPY src/MealPlanner.Contracts src/MealPlanner.Contracts
 COPY src/MealPlanner.UI src/MealPlanner.UI
 COPY src/MealPlanner.Data src/MealPlanner.Data
 COPY src/MealPlanner.ServiceDefaults src/MealPlanner.ServiceDefaults

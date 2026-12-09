@@ -15,6 +15,7 @@ internal static class ServerApp
         builder.AddServiceDefaults();
         builder.Services.AddErrorResponses();
         builder.Services.AddRequestLimits();
+        builder.Services.AddRequestValidation();
         // The only way the server reads the clock (architecture §2), so tests can set it.
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddTrustedProxies();

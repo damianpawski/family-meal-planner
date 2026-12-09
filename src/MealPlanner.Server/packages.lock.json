@@ -149,6 +149,9 @@
           "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.0, )"
         }
       },
+      "mealplanner.contracts": {
+        "type": "Project"
+      },
       "mealplanner.data": {
         "type": "Project",
         "dependencies": {

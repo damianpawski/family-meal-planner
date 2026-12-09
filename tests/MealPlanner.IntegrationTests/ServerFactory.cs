@@ -49,6 +49,10 @@ public sealed class ServerFactory : WebApplicationFactory<Program>
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IStartupFilter, TestEndpoints>();
+            services.AddSingleton<TestCalls>();
+            // The test endpoints' request types are checked by a generator of their own, which
+            // runs in this project because it only finds the types of the endpoints it compiles.
+            services.AddValidation();
             if (_clock is not null)
             {
                 services.AddSingleton(_clock);

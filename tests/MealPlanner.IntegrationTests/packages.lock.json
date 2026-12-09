@@ -681,6 +681,7 @@
         "type": "Project",
         "dependencies": {
           "MealPlanner.Client": "[1.0.0, )",
+          "MealPlanner.Contracts": "[1.0.0, )",
           "MealPlanner.Data": "[1.0.0, )",
           "MealPlanner.ServiceDefaults": "[1.0.0, )"
         }
@@ -691,6 +692,9 @@
           "MealPlanner.UI": "[1.0.0, )",
           "Microsoft.AspNetCore.Components.WebAssembly": "[11.0.0, )"
         }
+      },
+      "mealplanner.contracts": {
+        "type": "Project"
       },
       "mealplanner.data": {
         "type": "Project",
