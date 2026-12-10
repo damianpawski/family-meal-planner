@@ -16,6 +16,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The same Mailpit image as the AppHost, without referencing the AppHost. -->
+    <Compile Include="..\..\src\MealPlanner.AppHost\MailpitImage.cs" Link="Email\MailpitImage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\MealPlanner.Data\MealPlanner.Data.csproj" />
     <ProjectReference Include="..\..\src\MealPlanner.Server\MealPlanner.Server.csproj" />
   </ItemGroup>

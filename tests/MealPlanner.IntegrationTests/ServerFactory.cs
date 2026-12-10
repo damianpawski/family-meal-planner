@@ -46,6 +46,12 @@ public sealed class ServerFactory : WebApplicationFactory<Program>
         // Production serves the client from the published wwwroot, which a build doesn't
         // have; this serves the built files instead, as a development run does.
         builder.UseStaticWebAssets();
+        // The settings the server won't start without, as the AppHost would give them. Nothing
+        // listens at this address: a test that sends email points it at Mailpit.
+        builder.UseSetting("Email:Host", "localhost");
+        builder.UseSetting("Email:Port", "1");
+        builder.UseSetting("Email:Security", "None");
+        builder.UseSetting("Email:From", "mealplanner@example.com");
         foreach (var (key, value) in _settings ?? new Dictionary<string, string>())
         {
             builder.UseSetting(key, value);

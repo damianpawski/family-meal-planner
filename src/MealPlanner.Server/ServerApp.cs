@@ -1,3 +1,4 @@
+using MealPlanner.Server.Email;
 using MealPlanner.Server.Features.Diagnostics.Ping;
 using MealPlanner.ServiceDefaults;
 
@@ -20,6 +21,7 @@ internal static class ServerApp
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddTrustedProxies();
         builder.Services.AddRequestLogging();
+        builder.Services.AddEmail();
 
         var app = builder.Build();
         // First, so everything after it sees the phone's scheme, host and address rather than

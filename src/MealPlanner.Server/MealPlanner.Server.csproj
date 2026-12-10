@@ -8,6 +8,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="MailKit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MealPlanner.IntegrationTests" />
     <InternalsVisibleTo Include="MealPlanner.UnitTests" />
   </ItemGroup>
 

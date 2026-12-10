@@ -1,3 +1,4 @@
+using MealPlanner.AppHost;
 using MealPlanner.Data;
 using Microsoft.Extensions.Configuration;
 
@@ -17,7 +18,10 @@ if (!builder.Configuration.GetValue<bool>("AppHost:Ephemeral"))
 
 var database = postgres.AddDatabase("mealplanner");
 
-builder.AddMailPit("mailpit");
+// Catches every email on this machine. It is never put behind the tunnel: the tunnel is
+// anonymous, so anyone with its address could read the invite links in the inbox.
+var mailpit = builder.AddMailPit("mailpit")
+    .WithImage(MailpitImage.Name, MailpitImage.Tag);
 
 // The server never changes the schema (D6): `mealplanner migrate` runs first, on its own,
 // and the server starts only once it has finished successfully.
@@ -28,13 +32,14 @@ var migrate = builder.AddProject<Projects.MealPlanner_Server>("migrate", launchP
 
 if (builder.Configuration.GetValue<bool>("AppHost:Published"))
 {
-    AddPublishedServer(builder, database, migrate);
+    AddPublishedServer(builder, database, mailpit, migrate);
 }
 else
 {
-    builder.AddProject<Projects.MealPlanner_Server>("server")
+    var server = builder.AddProject<Projects.MealPlanner_Server>("server")
         .WithHttpHealthCheck("/health")
         .WaitForCompletion(migrate);
+    SendEmailThrough(server, mailpit);
 }
 
 builder.Build().Run();
@@ -46,6 +51,7 @@ builder.Build().Run();
 static void AddPublishedServer(
     IDistributedApplicationBuilder builder,
     IResourceBuilder<PostgresDatabaseResource> database,
+    IResourceBuilder<MailPitContainerResource> mailpit,
     IResourceBuilder<ProjectResource> migrate)
 {
     var repoRoot = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", ".."));
@@ -70,6 +76,7 @@ static void AddPublishedServer(
         .WithReference(database)
         .WaitForCompletion(publish)
         .WaitForCompletion(migrate);
+    SendEmailThrough(server, mailpit);
 
     // The named Dev Tunnel from the M0 spike, created once by hand (README). It reaches only
     // this resource: the development server is never behind it.
@@ -80,4 +87,16 @@ static void AddPublishedServer(
         builder.AddExecutable("tunnel", "devtunnel", repoRoot, "host", tunnelId)
             .WaitFor(server);
     }
+}
+
+// The server's Email settings, pointing at Mailpit, which speaks plain SMTP with no sign-in.
+static void SendEmailThrough<TServer>(IResourceBuilder<TServer> server, IResourceBuilder<MailPitContainerResource> mailpit)
+    where TServer : IResourceWithEnvironment
+{
+    var smtp = mailpit.GetEndpoint("smtp");
+    server
+        .WithEnvironment("Email__Host", smtp.Property(EndpointProperty.Host))
+        .WithEnvironment("Email__Port", smtp.Property(EndpointProperty.Port))
+        .WithEnvironment("Email__Security", "None")
+        .WithEnvironment("Email__From", "mealplanner@example.com");
 }
