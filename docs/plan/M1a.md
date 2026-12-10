@@ -20,7 +20,7 @@ Each task's own pull request marks its row done, so the row reaches `main` toget
 | 4. Accounts, families, people and invites: tables and keys | Done | #26 |
 | 5. The write path and family isolation | Done | #27 |
 | 6. Request rules and the abuse harness | Done | #28 |
-| 7. Email and the public base URL | To do | |
+| 7. Email and the public base URL | Done | #29 |
 | 8. Invites and `create-family` | To do | |
 | 9. The session: sign in, sign out, who am I | To do | |
 | 10. Accepting an invite | To do | |
