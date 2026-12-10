@@ -43,6 +43,11 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
   </ItemGroup>
 
+  <!-- SMTP, for the emails (architecture §5). -->
+  <ItemGroup Label="Server">
+    <PackageVersion Include="MailKit" Version="5.0.0" />
+  </ItemGroup>
+
   <ItemGroup Label="ServiceDefaults">
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
