@@ -52,6 +52,7 @@ public sealed class ServerFactory : WebApplicationFactory<Program>
         builder.UseSetting("Email:Port", "1");
         builder.UseSetting("Email:Security", "None");
         builder.UseSetting("Email:From", "mealplanner@example.com");
+        builder.UseSetting("PublicBaseUrl", "https://meals.example.com");
         foreach (var (key, value) in _settings ?? new Dictionary<string, string>())
         {
             builder.UseSetting(key, value);

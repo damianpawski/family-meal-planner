@@ -16,6 +16,9 @@ public static class Limits
     /// <summary>LIM-12: invites open at once.</summary>
     public const int OpenInvites = 10;
 
+    /// <summary>LIM-12 and ACC-21: how long an invite can be used.</summary>
+    public const int InviteValidDays = 7;
+
     /// <summary>LIM-17: an email address.</summary>
     public const int EmailCharacters = 254;
 

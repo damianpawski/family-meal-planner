@@ -40,6 +40,7 @@ else
         .WithHttpHealthCheck("/health")
         .WaitForCompletion(migrate);
     SendEmailThrough(server, mailpit);
+    server.WithEnvironment("PublicBaseUrl", server.GetEndpoint("https"));
 }
 
 builder.Build().Run();
@@ -77,6 +78,19 @@ static void AddPublishedServer(
         .WaitForCompletion(publish)
         .WaitForCompletion(migrate);
     SendEmailThrough(server, mailpit);
+
+    // Links in emails point at the tunnel, so an invite opened on the phone doesn't point at
+    // this machine. Its URL is the developer's own setting, never committed. Without it (the
+    // end-to-end tests) they point at the server's own address.
+    var tunnelUrl = builder.Configuration["AppHost:TunnelUrl"];
+    if (string.IsNullOrEmpty(tunnelUrl))
+    {
+        server.WithEnvironment("PublicBaseUrl", server.GetEndpoint("http"));
+    }
+    else
+    {
+        server.WithEnvironment("PublicBaseUrl", tunnelUrl);
+    }
 
     // The named Dev Tunnel from the M0 spike, created once by hand (README). It reaches only
     // this resource: the development server is never behind it.

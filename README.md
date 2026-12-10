@@ -49,7 +49,7 @@ Stop it with Ctrl+C. The database is kept in a Docker volume between runs (`meal
    devtunnel port create mealplanner -p 5190
    ```
    `devtunnel show mealplanner` prints its URL.
-2. `dotnet run --project src/MealPlanner.AppHost --launch-profile published`. The dashboard shows `publish` and `migrate` finish, then `server` (the published build, on <http://localhost:5190>) and `tunnel` running.
+2. Tell the AppHost that URL, in the shell you run it from, so that links in emails open on the phone: `$env:AppHost__TunnelUrl = '<the tunnel's URL>'` in PowerShell. It stays out of the repository, because anyone who has it can reach the app while the tunnel runs. Mailpit is never put behind the tunnel: open its inbox on the laptop and copy a link from there to the phone. Then `dotnet run --project src/MealPlanner.AppHost --launch-profile published`. The dashboard shows `publish` and `migrate` finish, then `server` (the published build, on <http://localhost:5190>) and `tunnel` running.
 3. On the phone, open the tunnel's URL in Chrome. Dev Tunnels shows a warning page on the first visit; tap **Continue**. Then tap ⋮ › **Install app**. A home-screen shortcut ("Add to home screen" that only makes a shortcut) opens with the address bar, so choose Install.
 4. Open the app from its icon: full screen. After an AppHost restart it opens again at the same URL.
 
