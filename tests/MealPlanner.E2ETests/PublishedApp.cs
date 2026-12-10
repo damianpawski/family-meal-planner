@@ -38,6 +38,8 @@ public sealed class PublishedApp : IAsyncLifetime
                 "AppHost:PublishDirectory=e2e",
                 "AppHost:PublishedPort=",
                 "AppHost:TunnelId=",
+                // So a developer's own tunnel URL, in their environment, stays out of the run.
+                "AppHost:TunnelUrl=",
             ]);
         _app = await builder.BuildAsync();
         await _app.StartAsync();

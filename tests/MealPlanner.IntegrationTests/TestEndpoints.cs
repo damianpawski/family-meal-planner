@@ -1,3 +1,5 @@
+using MealPlanner.Contracts;
+using MealPlanner.Server.Email;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -45,6 +47,9 @@ internal sealed class TestEndpoints(IEnumerable<ExtraTestEndpoints> extra, TestR
             calls.Record();
             return Results.Ok(credentials);
         });
+        // Writes an invite email while a request is being handled, as the invite endpoints will.
+        endpoints.MapGet("/test/invite-email", (InviteEmails invites) =>
+            invites.Compose("diego@example.com", "Rivera", "Maria", new Secret("a-token")).Body);
         endpoints.MapGet("/test/throw", IResult () => throw new InvalidOperationException(SecretDetail));
         foreach (var more in extra)
         {

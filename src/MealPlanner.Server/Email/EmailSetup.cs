@@ -16,6 +16,11 @@ internal static class EmailSetup
             // A wrong setting stops the server as it starts, not at the first invite.
             .ValidateOnStart();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
+
+        services.AddOptions<PublicSite>()
+            .Configure<IConfiguration>((site, configuration) => site.BaseUrl = PublicSite.Parse(configuration[PublicSite.SettingName]))
+            .ValidateOnStart();
+        services.AddSingleton<InviteEmails>();
         return services;
     }
 }
