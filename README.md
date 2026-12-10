@@ -38,9 +38,23 @@ Planning is done, and the first milestone, M0 (a walking skeleton that installs 
 **Running the app**
 1. `dotnet run --project src/MealPlanner.AppHost`. The first run also downloads the Aspire CLI that matches the AppHost (through `dnx`, from nuget.org) and the Postgres and Mailpit images, so it takes a few minutes.
 2. Open the dashboard link the console prints; it carries a login token. `postgres`, `mailpit` and `server` show as running, and `migrate` as finished: it brings the database up to date, and the server only starts once it has.
-3. Open the app from the `server` row's link, <https://localhost:7180>. Mailpit's inbox is linked from its row; nothing sends email yet.
+3. Open the app from the `server` row's link, <https://localhost:7180>. Mailpit's inbox is linked from its row, and catches every email the app sends.
 
 Stop it with Ctrl+C. The database is kept in a Docker volume between runs (`mealplanner.apphost-…-postgres-data`); deleting the volume starts again from an empty database.
+
+**Creating a family.** A family is made only by a command, which emails its owner an invite (ACC-10). With the app running, give a second PowerShell window the settings the AppHost would give the server, then run it:
+
+```powershell
+$env:ConnectionStrings__mealplanner = 'Host=localhost;Port=54320;Database=mealplanner;Username=postgres;Password=local-dev-only'
+$env:Email__Host = 'localhost'
+$env:Email__Port = '11025'
+$env:Email__Security = 'None'
+$env:Email__From = 'mealplanner@example.com'
+$env:PublicBaseUrl = 'https://localhost:7180'  # the tunnel's URL, to open the invite on the phone
+dotnet run --project src/MealPlanner.Server --no-launch-profile --no-build -- create-family --name Rivera --owner maria@example.com --time-zone Europe/Warsaw
+```
+
+The invite arrives in Mailpit's inbox. Its link can't be accepted yet: that page comes later in M1a.
 
 **On the phone** ([D7](docs/plan/M0.md#decisions)). The phone gets a published build in Production, never the development server, through a named [Dev Tunnel](https://learn.microsoft.com/azure/developer/dev-tunnels/) whose URL stays the same, because an installed app is tied to its URL.
 1. Once: install the CLI (`winget install Microsoft.devtunnel`), sign in with `devtunnel user login`, then create the tunnel with anonymous access, pointed at the published server's port:

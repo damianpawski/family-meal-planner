@@ -32,6 +32,16 @@ public sealed class ServerCommandsTests : IDisposable
     }
 
     [Fact]
+    public async Task Options_after_create_family_are_passed_to_the_command()
+    {
+        await RunAsync("create-family", "--name", "Rivera");
+
+        var (command, options) = Assert.Single(_ran);
+        Assert.Equal("create-family", command);
+        Assert.Equal(["--name", "Rivera"], options);
+    }
+
+    [Fact]
     public async Task No_command_serves_the_app()
     {
         var exitCode = await RunAsync();
@@ -59,7 +69,7 @@ public sealed class ServerCommandsTests : IDisposable
         Assert.Equal(ServerCommands.Refused, exitCode);
         Assert.Empty(_ran);
         Assert.Equal(
-            "Unknown command 'seed-demo'. Commands: migrate. Without a command, the server serves the app.",
+            "Unknown command 'seed-demo'. Commands: migrate, create-family. Without a command, the server serves the app.",
             _error.ToString().Trim());
     }
 
@@ -69,7 +79,8 @@ public sealed class ServerCommandsTests : IDisposable
     {
         var commands = new ServerCommands(
             serve: hostArgs => Record("serve", hostArgs, ServeExitCode),
-            migrate: hostArgs => Record("migrate", hostArgs, MigrateExitCode));
+            migrate: hostArgs => Record("migrate", hostArgs, MigrateExitCode),
+            createFamily: options => Record("create-family", options, 0));
         return commands.RunAsync(args, _error);
     }
 
