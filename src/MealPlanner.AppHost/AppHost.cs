@@ -7,11 +7,15 @@ var builder = DistributedApplication.CreateBuilder(args);
 // An explicit dev-only password, from appsettings.Development.json. A generated one would
 // live in user secrets, and losing them would lock the data volume.
 var postgresPassword = builder.AddParameter("postgres-password", secret: true);
-var postgres = builder.AddPostgres("postgres", password: postgresPassword)
+// The end-to-end tests start containers of their own, on any free port, so they neither touch
+// the developer's data nor collide with an app that is running.
+var ephemeral = builder.Configuration.GetValue<bool>("AppHost:Ephemeral");
+
+// Fixed host ports otherwise, so that a mealplanner command run by hand, which the AppHost
+// gives no settings to, knows where the database and the mail server are (README).
+var postgres = builder.AddPostgres("postgres", password: postgresPassword, port: ephemeral ? null : 54320)
     .WithImage(PostgresImage.Name, PostgresImage.Tag);
-// The end-to-end tests start a database of their own, so they neither need nor touch the
-// developer's data.
-if (!builder.Configuration.GetValue<bool>("AppHost:Ephemeral"))
+if (!ephemeral)
 {
     postgres.WithDataVolume();
 }
@@ -20,7 +24,7 @@ var database = postgres.AddDatabase("mealplanner");
 
 // Catches every email on this machine. It is never put behind the tunnel: the tunnel is
 // anonymous, so anyone with its address could read the invite links in the inbox.
-var mailpit = builder.AddMailPit("mailpit")
+var mailpit = builder.AddMailPit("mailpit", smtpPort: ephemeral ? null : 11025)
     .WithImage(MailpitImage.Name, MailpitImage.Tag);
 
 // The server never changes the schema (D6): `mealplanner migrate` runs first, on its own,
