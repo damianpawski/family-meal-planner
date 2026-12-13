@@ -37,7 +37,7 @@ RUN dotnet publish src/MealPlanner.Server --configuration Release --no-restore -
     -p:MinVerVersionOverride=$VERSION -p:CommitDate=$COMMIT_DATE
 
 # How the runtime image is kept current is decided in M4a, when something runs it.
-FROM mcr.microsoft.com/dotnet/aspnet:11.0.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:11.0.1 AS final
 WORKDIR /app
 COPY --from=build /app .
 # The image's own user, not root.
