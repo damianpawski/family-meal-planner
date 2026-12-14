@@ -1,6 +1,4 @@
-using MealPlanner.Data;
 using MealPlanner.ServiceDefaults;
-using Microsoft.EntityFrameworkCore;
 
 namespace MealPlanner.Server;
 
@@ -10,9 +8,6 @@ namespace MealPlanner.Server;
 /// </summary>
 internal static class CommandHost
 {
-    // The database resource's name in the AppHost, which sets ConnectionStrings:mealplanner.
-    private const string ConnectionStringName = "mealplanner";
-
     /// <param name="hostArgs">Host options, which become configuration.</param>
     /// <param name="configure">Adds what the command needs.</param>
     /// <param name="work">The command itself. What it returns is the exit code.</param>
@@ -23,9 +18,7 @@ internal static class CommandHost
     {
         var builder = Host.CreateApplicationBuilder(hostArgs);
         builder.AddServiceDefaults();
-        builder.Services.AddDbContext<MealPlannerDbContext>((services, options) => options.UseMealPlannerDatabase(
-            services.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionStringName)
-                ?? throw new InvalidOperationException($"ConnectionStrings:{ConnectionStringName} isn't set.")));
+        builder.Services.AddServerDatabase();
         configure(builder);
 
         // Started, not run, so the settings are checked and the telemetry exporters are up
