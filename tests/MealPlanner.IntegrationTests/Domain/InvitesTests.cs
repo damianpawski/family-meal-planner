@@ -1,13 +1,14 @@
 using MealPlanner.Data;
 using MealPlanner.Server.Domain;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Time.Testing;
 
 namespace MealPlanner.IntegrationTests.Domain;
 
 // The tests share one database, so each makes its own family.
 public sealed class InvitesTests(PostgresFixture postgres)
 {
-    private readonly StoppedClock _clock = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+    private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
 
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
 
@@ -19,7 +20,7 @@ public sealed class InvitesTests(PostgresFixture postgres)
         var issued = await IssueAsync(family);
 
         var invite = Assert.Single(await ReadInvitesAsync(family));
-        Assert.Equal(_clock.Now.AddDays(7), invite.ExpiresAt);
+        Assert.Equal(_clock.GetUtcNow().AddDays(7), invite.ExpiresAt);
         Assert.Equal(Invites.Hash(issued.Token!.Value), invite.TokenHash);
         Assert.Equal(43, issued.Token.Value.Value!.Length);
         Assert.True(invite.IsOwnerInvite);
@@ -34,7 +35,7 @@ public sealed class InvitesTests(PostgresFixture postgres)
             Assert.Null((await IssueAsync(family)).Refusal);
         }
 
-        _clock.Now = _clock.Now.AddDays(7).AddSeconds(-1);
+        _clock.Advance(TimeSpan.FromDays(7) - TimeSpan.FromSeconds(1));
         var eleventh = await IssueAsync(family);
 
         Assert.Equal(new IssuedInvite(null, InviteRefusal.TooManyOpenInvites), eleventh);
@@ -53,15 +54,15 @@ public sealed class InvitesTests(PostgresFixture postgres)
         await WriteAsync(family, async db =>
         {
             var invites = await db.Set<Invite>().ToListAsync(Cancellation);
-            invites[0].UsedAt = _clock.Now;
-            invites[1].CancelledAt = _clock.Now;
+            invites[0].UsedAt = _clock.GetUtcNow();
+            invites[1].CancelledAt = _clock.GetUtcNow();
         });
         Assert.Null((await IssueAsync(family)).Refusal);
         Assert.Null((await IssueAsync(family)).Refusal);
         Assert.Equal(InviteRefusal.TooManyOpenInvites, (await IssueAsync(family)).Refusal);
 
         // The moment they expire, they stop counting.
-        _clock.Now = _clock.Now.AddDays(7);
+        _clock.Advance(TimeSpan.FromDays(7));
 
         Assert.Null((await IssueAsync(family)).Refusal);
     }
