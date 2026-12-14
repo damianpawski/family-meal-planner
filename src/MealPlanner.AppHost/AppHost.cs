@@ -42,6 +42,7 @@ else
 {
     var server = builder.AddProject<Projects.MealPlanner_Server>("server")
         .WithHttpHealthCheck("/health")
+        .WithReference(database)
         .WaitForCompletion(migrate);
     SendEmailThrough(server, mailpit);
     server.WithEnvironment("PublicBaseUrl", server.GetEndpoint("https"));
