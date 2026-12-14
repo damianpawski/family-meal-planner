@@ -48,6 +48,22 @@ public sealed class SessionTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task ACC_30_unknown_email_costs_a_password_check_like_a_wrong_password()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        var hasher = new CountingHasher();
+        await using var server = Server(services => services.AddSingleton<IPasswordHasher<Account>>(hasher));
+        using var browser = await Browser.OpenAsync(server);
+
+        using var wrongPassword = await browser.SignInAsync(maria.Email, "Password 2");
+        var checksForWrongPassword = hasher.Calls;
+        using var unknownEmail = await browser.SignInAsync("nobody@example.com", "Password 2");
+
+        Assert.Equal(1, checksForWrongPassword);
+        Assert.Equal(2, hasher.Calls);
+    }
+
+    [Fact]
     public async Task SEC_03_a_password_with_a_trailing_space_signs_in_only_with_the_space()
     {
         var maria = await postgres.CreateMemberAsync("Password 1 ");
