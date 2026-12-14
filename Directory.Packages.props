@@ -45,7 +45,7 @@
 
   <!-- SMTP, for the emails (architecture §5). -->
   <ItemGroup Label="Server">
-    <PackageVersion Include="MailKit" Version="5.0.0" />
+    <PackageVersion Include="MailKit" Version="5.1.0" />
   </ItemGroup>
 
   <ItemGroup Label="ServiceDefaults">
