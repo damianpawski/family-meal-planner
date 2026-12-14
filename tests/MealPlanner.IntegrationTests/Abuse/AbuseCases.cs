@@ -76,7 +76,15 @@ internal static class AbuseCases
             foreach (var (kind, name, text) in Texts)
             {
                 var body = new JsonObject { ["q"] = text }.ToJsonString();
-                yield return new AbuseCase(kind, $"{name} in a body it doesn't read", () => Json(method, endpoint.SamplePath, body));
+                yield return new AbuseCase(kind, $"{name} in a body it doesn't read", () =>
+                {
+                    var request = Json(method, endpoint.SamplePath, body);
+                    // Nothing reads the body, so the server finds that it is over the limit only
+                    // after it has answered, and closes the connection. Saying so up front keeps
+                    // the next case from being sent on it.
+                    request.Headers.ConnectionClose = kind == AbuseKind.LongText;
+                    return request;
+                });
             }
         }
 

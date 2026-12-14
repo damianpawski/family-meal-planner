@@ -12,7 +12,7 @@ public sealed class AbuseSuiteTests
         await using var server = new ServerFactory(endpoints: AbuseTestEndpoints.Map);
         using var client = server.CreateClient();
 
-        return await AbuseSuite.RunAsync(client, [.. AbuseRegistry.All, .. AbuseTestEndpoints.Registry], kinds, Cancellation);
+        return await AbuseSuite.RunAsync(_ => client, [.. AbuseRegistry.All, .. AbuseTestEndpoints.Registry], kinds, Cancellation);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public sealed class AbuseSuiteTests
         using var client = server.CreateClient();
         var fragile = AbuseEndpoint.TakesJson("POST", "/api/test/fragile", """{"name":"Maria","parent":"Diego"}""");
 
-        var run = await AbuseSuite.RunAsync(client, [fragile], AbuseKind.Standard, Cancellation);
+        var run = await AbuseSuite.RunAsync(_ => client, [fragile], AbuseKind.Standard, Cancellation);
 
         var failure = Assert.Single(run.Failures);
         Assert.Contains("a quote, DROP TABLE and a comment in name: answered 500", failure, StringComparison.Ordinal);

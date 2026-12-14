@@ -10,14 +10,16 @@ internal sealed record AbuseRun(IReadOnlyList<string> Failures, HashSet<string> 
 /// </summary>
 internal static class AbuseSuite
 {
+    // clientFor gives the client to call an endpoint with: signed in or not, with its token.
     public static async Task<AbuseRun> RunAsync(
-        HttpClient client, IEnumerable<AbuseEndpoint> endpoints, IReadOnlySet<string> kinds, CancellationToken cancellationToken)
+        Func<AbuseEndpoint, HttpClient> clientFor, IEnumerable<AbuseEndpoint> endpoints, IReadOnlySet<string> kinds, CancellationToken cancellationToken)
     {
         var failures = new List<string>();
         var sent = new HashSet<string>();
 
         foreach (var endpoint in endpoints)
         {
+            var client = clientFor(endpoint);
             foreach (var abuse in AbuseCases.For(endpoint).Where(abuse => kinds.Contains(abuse.Kind)))
             {
                 sent.Add(abuse.Kind);
