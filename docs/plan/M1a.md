@@ -22,7 +22,7 @@ Each task's own pull request marks its row done, so the row reaches `main` toget
 | 6. Request rules and the abuse harness | Done | #28 |
 | 7. Email and the public base URL | Done | #29 |
 | 8. Invites and `create-family` | Done | #30 |
-| 9. The session: sign in, sign out, who am I | To do | |
+| 9. The session: sign in, sign out, who am I | Done | #37 |
 | 10. Accepting an invite | To do | |
 | 11. Managing the family: the owner's invite endpoints | To do | |
 | 12. `seed-demo` and deleting a whole family | To do | |
