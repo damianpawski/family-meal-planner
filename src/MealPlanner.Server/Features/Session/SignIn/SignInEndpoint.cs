@@ -12,15 +12,21 @@ internal static class SignInEndpoint
 
     public static IEndpointRouteBuilder MapSignIn(this IEndpointRouteBuilder api)
     {
-        api.MapPost("/session", async (SignInRequest request, UserManager<Account> accounts, SignInManager<Account> signIn) =>
+        api.MapPost("/session", async (
+            SignInRequest request, UserManager<Account> accounts, SignInManager<Account> signIn, IPasswordHasher<Account> hasher) =>
         {
             var account = await accounts.FindByEmailAsync(request.Email);
+            if (account is null)
+            {
+                NoAccountPassword.Check(hasher, request.Password.Value!);
+                return Refused();
+            }
+
             // No lockout: ACC-31 is M1b's, and Identity's own would tell which addresses
             // have accounts (open point 7 of the M1a plan).
-            if (account is null
-                || !(await signIn.CheckPasswordSignInAsync(account, request.Password.Value!, lockoutOnFailure: false)).Succeeded)
+            if (!(await signIn.CheckPasswordSignInAsync(account, request.Password.Value!, lockoutOnFailure: false)).Succeeded)
             {
-                return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: Refusal);
+                return Refused();
             }
 
             // Persistent, so that closing the app doesn't end the session.
@@ -29,4 +35,6 @@ internal static class SignInEndpoint
         }).AllowAnonymous();
         return api;
     }
+
+    private static IResult Refused() => Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: Refusal);
 }
