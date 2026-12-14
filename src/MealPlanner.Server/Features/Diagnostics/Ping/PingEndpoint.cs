@@ -15,7 +15,8 @@ internal static class PingEndpoint
 
     public static IEndpointRouteBuilder MapPing(this IEndpointRouteBuilder api)
     {
-        api.MapGet("/ping", (TimeProvider clock) => new PingResponse(Version, clock.GetUtcNow()));
+        // For anyone: it is how a phone finds out whether it reaches the server at all.
+        api.MapGet("/ping", (TimeProvider clock) => new PingResponse(Version, clock.GetUtcNow())).AllowAnonymous();
         return api;
     }
 }

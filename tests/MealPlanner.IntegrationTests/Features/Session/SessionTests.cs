@@ -1,0 +1,200 @@
+using System.Net;
+using System.Text;
+using System.Text.Json.Nodes;
+using MealPlanner.Contracts;
+using MealPlanner.Data;
+using MealPlanner.Server;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Time.Testing;
+
+namespace MealPlanner.IntegrationTests.Features.Session;
+
+public sealed class SessionTests(PostgresFixture postgres)
+{
+    private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero));
+
+    private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ACC_30_sign_in_with_the_right_password_gives_a_session()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+
+        using var browser = await Browser.SignedInAsync(server, maria.Email.ToUpperInvariant(), maria.Password);
+
+        var me = await MeAsync(browser);
+        Assert.Equal(new FamilyMembership(maria.PersonId, "Maria", true, "Rivera", "Europe/Warsaw"), me.Membership);
+    }
+
+    [Fact]
+    public async Task ACC_30_wrong_password_and_unknown_email_get_the_same_answer()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+        using var browser = await Browser.OpenAsync(server);
+
+        var wrongPassword = await ProblemAsync(await browser.SignInAsync(maria.Email, "Password 2"));
+        var unknownEmail = await ProblemAsync(await browser.SignInAsync("nobody@example.com", maria.Password));
+
+        Assert.Equal((HttpStatusCode.Unauthorized, "Email or password is wrong"), wrongPassword);
+        Assert.Equal(wrongPassword, unknownEmail);
+        Assert.False(browser.Has(Sessions.CookieName));
+    }
+
+    [Fact]
+    public async Task SEC_03_a_password_with_a_trailing_space_signs_in_only_with_the_space()
+    {
+        var maria = await postgres.CreateMemberAsync("Password 1 ");
+        await using var server = Server();
+        using var browser = await Browser.OpenAsync(server);
+
+        using var without = await browser.SignInAsync(maria.Email, "Password 1");
+        using var with = await browser.SignInAsync(maria.Email, "Password 1 ");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, without.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, with.StatusCode);
+    }
+
+    [Theory]
+    [InlineData(NormalizationForm.FormC)]
+    [InlineData(NormalizationForm.FormD)]
+    public async Task SEC_03_a_password_with_an_accent_signs_in_whether_composed_or_not(NormalizationForm sentAs)
+    {
+        var password = "Za\U000000F3\U00000142\U00000107 1";
+        var maria = await postgres.CreateMemberAsync(password);
+        await using var server = Server();
+        using var browser = await Browser.OpenAsync(server);
+
+        using var response = await browser.SignInAsync(maria.Email, password.Normalize(sentAs));
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task LIM_18_sign_in_with_a_password_over_128_characters_is_refused_without_hashing()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        var hasher = new CountingHasher();
+        await using var server = Server(services => services.AddSingleton<IPasswordHasher<Account>>(hasher));
+        using var browser = await Browser.OpenAsync(server);
+
+        using var tooLong = await browser.SignInAsync(maria.Email, new string('a', 129));
+        var callsForTooLong = hasher.Calls;
+        using var longest = await browser.SignInAsync(maria.Email, new string('a', 128));
+
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Equal(0, callsForTooLong);
+        // The counter does see a password that gets as far as being checked.
+        Assert.Equal(HttpStatusCode.Unauthorized, longest.StatusCode);
+        Assert.Equal(1, hasher.Calls);
+    }
+
+    [Fact]
+    public async Task SEC_01_sign_in_with_an_email_over_254_characters_is_refused_naming_the_field()
+    {
+        await using var server = Server();
+        using var browser = await Browser.OpenAsync(server);
+
+        using var response = await browser.SignInAsync(new string('a', 243) + "@example.com", TestAccounts.Password);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var problem = JsonNode.Parse(await response.Content.ReadAsStringAsync(Cancellation))!;
+        Assert.Equal("Email: up to 254 characters", (string?)problem["errors"]!["Email"]![0]);
+    }
+
+    [Fact]
+    public async Task Session_check_reads_stamp_person_and_family_in_one_query()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        using var log = new LogCapture();
+        await using var server = Server(services => services.AddSingleton<ILoggerProvider>(log));
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+        log.Entries.Clear();
+
+        Assert.Equal(HttpStatusCode.OK, await StatusOfMeAsync(browser));
+
+        var command = Assert.Single(log.Entries, entry => entry.Category == "Microsoft.EntityFrameworkCore.Database.Command");
+        Assert.Contains("security_stamp", command.Message, StringComparison.Ordinal);
+        Assert.Contains("person", command.Message, StringComparison.Ordinal);
+        Assert.Contains("family", command.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Changed_security_stamp_signs_the_person_out_on_the_next_request()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+
+        await using (var db = postgres.CreateDbContext())
+        {
+            await db.Users.Where(account => account.Id == maria.AccountId)
+                .ExecuteUpdateAsync(set => set.SetProperty(account => account.SecurityStamp, "changed"), Cancellation);
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusOfMeAsync(browser));
+        Assert.False(browser.Has(Sessions.CookieName));
+    }
+
+    [Fact]
+    public async Task SEC_06_family_comes_from_the_session_not_the_request()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        var other = await postgres.CreateMemberAsync(name: "Diego");
+        // Reads people as a later endpoint will: through the context the session check set up.
+        await using var server = new ServerFactory(
+            _clock,
+            Settings(),
+            endpoints: endpoints => endpoints.MapApiGroup().MapGet(
+                "/test/people",
+                (MealPlannerDbContext db, CancellationToken cancellationToken) =>
+                    db.Set<Person>().Select(person => person.Id).ToListAsync(cancellationToken)));
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/test/people?familyId={other.FamilyId}");
+        request.Headers.Add("familyId", other.FamilyId.ToString());
+
+        using var response = await browser.Client.SendAsync(request, Cancellation);
+
+        Assert.Equal([maria.PersonId], (await response.Content.ReadFromJsonAsync<List<Guid>>(Cancellation))!);
+    }
+
+    private Dictionary<string, string> Settings() => new() { ["ConnectionStrings:mealplanner"] = postgres.ConnectionString };
+
+    private ServerFactory Server(Action<IServiceCollection>? services = null) => new(_clock, Settings(), services);
+
+    private static async Task<MeResponse> MeAsync(Browser browser) =>
+        (await browser.Client.GetFromJsonAsync<MeResponse>("/api/me", Cancellation))!;
+
+    private static async Task<HttpStatusCode> StatusOfMeAsync(Browser browser)
+    {
+        using var response = await browser.Client.GetAsync("/api/me", Cancellation);
+        return response.StatusCode;
+    }
+
+    private static async Task<(HttpStatusCode Status, string? Title)> ProblemAsync(HttpResponseMessage response)
+    {
+        using (response)
+        {
+            var problem = JsonNode.Parse(await response.Content.ReadAsStringAsync(Cancellation))!;
+            return (response.StatusCode, (string?)problem["title"]);
+        }
+    }
+
+    private sealed class CountingHasher : PasswordHasher<Account>
+    {
+        private int _calls;
+
+        public int Calls => _calls;
+
+        public override PasswordVerificationResult VerifyHashedPassword(Account user, string hashedPassword, string providedPassword)
+        {
+            Interlocked.Increment(ref _calls);
+            return base.VerifyHashedPassword(user, hashedPassword, providedPassword);
+        }
+    }
+}

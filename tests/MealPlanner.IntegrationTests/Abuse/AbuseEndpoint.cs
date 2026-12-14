@@ -38,6 +38,9 @@ internal static class AbuseRegistry
     public static IReadOnlyList<AbuseEndpoint> All { get; } =
     [
         AbuseEndpoint.TakesNoInput("GET", "/api/ping"),
+        AbuseEndpoint.TakesJson("POST", "/api/session", """{"email":"nobody@example.com","password":"Password 1"}"""),
+        AbuseEndpoint.TakesNoInput("DELETE", "/api/session") with { SignedIn = true },
+        AbuseEndpoint.TakesNoInput("GET", "/api/me") with { SignedIn = true },
         // The 404 for an API path that no endpoint has.
         AbuseEndpoint.TakesNoInput(AbuseEndpoint.AnyMethod, "/api/{**path}", samplePath: "/api/nothing-here"),
     ];
