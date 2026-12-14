@@ -8,7 +8,8 @@ internal static class SignOutEndpoint
 {
     public static IEndpointRouteBuilder MapSignOut(this IEndpointRouteBuilder api)
     {
-        // For anyone, so that signing out of a session that has already ended still works.
+        // For anyone, so that signing out of a session that has already ended still works, with
+        // a token asked for since: the one from before belongs to the person who was signed in.
         api.MapDelete("/session", async (SignInManager<Account> signIn) =>
         {
             await signIn.SignOutAsync();

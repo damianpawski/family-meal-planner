@@ -16,8 +16,8 @@ public sealed class AbuseSuiteTests(PostgresFixture postgres)
         endpoints: endpoints);
 
     // The app's endpoints, and the endpoints of AbuseTestEndpoints, which take a body. Each
-    // is called signed in where it needs that, so the cases get as far as the endpoint's own
-    // checks.
+    // is called with its antiforgery token, and signed in where it needs that, so the cases
+    // get as far as the endpoint's own checks.
     private async Task<AbuseRun> RunAsync(HashSet<string> kinds)
     {
         await using var server = Server(AbuseTestEndpoints.Map);
@@ -49,7 +49,7 @@ public sealed class AbuseSuiteTests(PostgresFixture postgres)
     }
 
     [Fact]
-    public async Task SEC_10_the_suite_calls_each_endpoint_signed_in_or_out_as_it_needs()
+    public async Task SEC_10_the_suite_gets_past_sign_in_and_the_antiforgery_check()
     {
         await using var server = Server(AbuseTestEndpoints.Map);
         var member = await postgres.CreateMemberAsync();

@@ -57,6 +57,11 @@ internal static class AbuseSuite
                 return $"answered {status}, so the case was not sent signed in";
             }
 
+            if (body.Contains("antiforgery token", StringComparison.Ordinal))
+            {
+                return $"answered {status}, so the case was not sent with a token that is good";
+            }
+
             if (abuse.MustBe is { } expected && response.StatusCode != expected)
             {
                 return $"answered {status}, not {(int)expected}";

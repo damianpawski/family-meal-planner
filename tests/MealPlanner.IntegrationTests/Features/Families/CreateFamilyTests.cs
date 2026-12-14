@@ -68,7 +68,8 @@ public sealed class CreateFamilyTests(PostgresFixture postgres) : IDisposable
         await db.Database.MigrateAsync(Cancellation);
         await using var server = new ServerFactory(
             settings: new Dictionary<string, string> { ["ConnectionStrings:mealplanner"] = connectionString });
-        using var client = server.CreateClient();
+        // With the antiforgery token, so that the requests reach the endpoints.
+        using var browser = await Browser.OpenAsync(server);
         var mapped = server.Services.GetRequiredService<EndpointDataSource>().Endpoints
             .OfType<RouteEndpoint>()
             .Select(endpoint => "/" + endpoint.RoutePattern.RawText!.TrimStart('/'))
@@ -77,7 +78,7 @@ public sealed class CreateFamilyTests(PostgresFixture postgres) : IDisposable
         foreach (var path in mapped.Concat(["/api/families", "/api/family", "/api/create-family"]))
         {
             var body = new { name = "Rivera", owner = _email, timeZone = "Europe/Warsaw" };
-            using var response = await client.PostAsJsonAsync(path, body, Cancellation);
+            using var response = await browser.Client.PostAsJsonAsync(path, body, Cancellation);
         }
 
         Assert.Equal(0, await db.Set<Family>().IgnoreQueryFilters().CountAsync(Cancellation));
