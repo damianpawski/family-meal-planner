@@ -16,6 +16,9 @@ internal sealed record AbuseEndpoint(string Method, string Pattern)
     /// <summary>A path the suite can call, for a pattern that has a parameter in it.</summary>
     public string SamplePath { get; init; } = Pattern;
 
+    /// <summary>Whether the endpoint needs someone signed in, so the suite calls it signed in.</summary>
+    public bool SignedIn { get; init; }
+
     /// <summary>A body the endpoint accepts, as JSON. The suite spoils it field by field. Null for an endpoint that reads none.</summary>
     public string? ValidBody { get; init; }
 
