@@ -1,5 +1,8 @@
 using MealPlanner.Server.Email;
 using MealPlanner.Server.Features.Diagnostics.Ping;
+using MealPlanner.Server.Features.Session.Me;
+using MealPlanner.Server.Features.Session.SignIn;
+using MealPlanner.Server.Features.Session.SignOut;
 using MealPlanner.ServiceDefaults;
 
 namespace MealPlanner.Server;
@@ -22,6 +25,8 @@ internal static class ServerApp
         builder.Services.AddTrustedProxies();
         builder.Services.AddRequestLogging();
         builder.Services.AddEmail();
+        builder.Services.AddServerDatabase();
+        builder.Services.AddSessions();
 
         var app = builder.Build();
         // First, so everything after it sees the phone's scheme, host and address rather than
@@ -31,13 +36,20 @@ internal static class ServerApp
         app.UseHttpLogging();
         // Inside the request log, so a failed request is logged with the status it ends with.
         app.UseErrorResponses();
+        // Here, so that a failure of the session check is logged and answered like any other.
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapDefaultEndpoints();
 
-        var api = app.MapGroup("/api");
+        var api = app.MapApiGroup();
         api.MapPing();
+        api.MapSignIn();
+        api.MapSignOut();
+        api.MapMe();
         // Without this, the client's fallback below would answer a mistyped API path with
-        // index.html and a 200, which a caller would take as success.
-        api.MapFallback("{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
+        // index.html and a 200, which a caller would take as success. Not on the group: there
+        // is nothing here to sign in for or to protect with a token.
+        app.MapFallback("/api/{**path}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound));
 
         // The client's files, with index.html for every other path that isn't a file, so a
         // link to /family opens the app there (StaticWebAssetSpaFallbackEnabled in the client).
