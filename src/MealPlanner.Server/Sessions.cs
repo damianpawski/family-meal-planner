@@ -1,3 +1,4 @@
+using MealPlanner.Contracts;
 using MealPlanner.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -12,13 +13,15 @@ internal static class Sessions
 {
     public const string CookieName = "mealplanner.session";
 
+    public const string AntiforgeryCookieName = "mealplanner.antiforgery";
+
     /// <summary>The policy of the API group: signed in, and in a family.</summary>
     public const string FamilyPolicy = "family";
 
     /// <summary>Counted from the last contact with the server (ACC-35, SYNC-50).</summary>
     public static readonly TimeSpan Lifetime = TimeSpan.FromDays(30);
 
-    // Only the API reads this cookie, so it never goes with a request for one of the app's
+    // Only the API reads these cookies, so they never go with a request for one of the app's
     // files, whose answers are cached.
     private const string CookiePath = "/api";
 
@@ -52,6 +55,19 @@ internal static class Sessions
                 options.SlidingExpiration = true;
                 options.EventsType = typeof(SessionCheck);
             });
+
+        services.AddAntiforgery(options =>
+        {
+            options.HeaderName = AntiforgeryHeader.Name;
+            // The app sends JSON and the header. Without this, a request with no header has its
+            // token looked for in a form, and a broken form makes that a server error.
+            options.SuppressReadingTokenFromFormBody = true;
+            options.Cookie.Name = AntiforgeryCookieName;
+            options.Cookie.Path = CookiePath;
+            // Secure wherever the request came over HTTPS, which behind the tunnel and Caddy
+            // is every request.
+            options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        });
 
         services.AddAuthorizationBuilder()
             .AddPolicy(FamilyPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new InFamily()));

@@ -233,6 +233,70 @@ public sealed class SessionTests(PostgresFixture postgres)
         Assert.Equal(HttpStatusCode.NoContent, signOut.StatusCode);
     }
 
+    [Theory]
+    [InlineData("POST")]
+    [InlineData("DELETE")]
+    public async Task Unsafe_request_without_an_antiforgery_token_is_refused(string method)
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+        browser.Token = null;
+
+        using var request = new HttpRequestMessage(new HttpMethod(method), "/api/session")
+        {
+            Content = JsonContent.Create(new { email = maria.Email, password = maria.Password }),
+        };
+        using var response = await browser.Client.SendAsync(request, Cancellation);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        // The session it had is untouched: the sign-out didn't happen.
+        Assert.Equal(HttpStatusCode.OK, await StatusOfMeAsync(browser));
+    }
+
+    [Theory]
+    [InlineData("a part that never starts")]
+    [InlineData("70 KB")]
+    public async Task SEC_10_a_form_body_in_place_of_the_token_header_is_refused_not_failed(string body)
+    {
+        await using var server = Server();
+        using var browser = await Browser.OpenAsync(server);
+        browser.Token = null;
+        using var content = new StringContent(body == "70 KB" ? new string('a', 70 * 1024) : body);
+        content.Headers.Remove("Content-Type");
+        content.Headers.TryAddWithoutValidation("Content-Type", "multipart/form-data; boundary=x");
+        using var request = new HttpRequestMessage(HttpMethod.Delete, "/api/session") { Content = content };
+        // The server doesn't read this body, so it closes the connection.
+        request.Headers.ConnectionClose = true;
+
+        using var response = await browser.Client.SendAsync(request, Cancellation);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task ACC_35_signing_out_of_a_session_that_has_ended_needs_a_new_token()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+        await using (var db = postgres.CreateDbContext())
+        {
+            await db.Users.Where(account => account.Id == maria.AccountId)
+                .ExecuteUpdateAsync(set => set.SetProperty(account => account.SecurityStamp, "changed"), Cancellation);
+        }
+
+        using var withTheOldToken = await browser.Client.DeleteAsync("/api/session", Cancellation);
+        // The refused request has already cleared the cookie of the ended session.
+        Assert.False(browser.Has(Sessions.CookieName));
+        await browser.RefreshTokenAsync();
+        using var withANewOne = await browser.Client.DeleteAsync("/api/session", Cancellation);
+
+        Assert.Equal(HttpStatusCode.BadRequest, withTheOldToken.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, withANewOne.StatusCode);
+    }
+
     [Fact]
     public async Task SEC_06_family_comes_from_the_session_not_the_request()
     {
