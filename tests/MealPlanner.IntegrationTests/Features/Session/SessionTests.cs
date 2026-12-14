@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
+using Microsoft.Net.Http.Headers;
 
 namespace MealPlanner.IntegrationTests.Features.Session;
 
@@ -108,6 +109,69 @@ public sealed class SessionTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task ACC_35_cookie_is_httponly_secure_and_samesite_lax()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+        using var browser = await Browser.OpenAsync(server);
+
+        using var response = await browser.SignInAsync(maria.Email, maria.Password);
+
+        var cookie = SessionCookie(response);
+        Assert.True(cookie.HttpOnly);
+        Assert.True(cookie.Secure);
+        Assert.Equal(Microsoft.Net.Http.Headers.SameSiteMode.Lax, cookie.SameSite);
+        Assert.Equal("/api", cookie.Path.ToString());
+        Assert.Equal(_clock.GetUtcNow().AddDays(30), cookie.Expires);
+    }
+
+    [Fact]
+    public async Task ACC_35_the_cookie_is_renewed_on_every_request()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+
+        for (var day = 1; day <= 2; day++)
+        {
+            _clock.Advance(TimeSpan.FromDays(1));
+            using var response = await browser.Client.GetAsync("/api/me", Cancellation);
+
+            Assert.Equal(_clock.GetUtcNow().AddDays(30), SessionCookie(response).Expires);
+        }
+    }
+
+    [Fact]
+    public async Task ACC_35_session_lasts_30_days_from_the_last_contact_not_from_sign_in()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+
+        _clock.Advance(TimeSpan.FromDays(10));
+        Assert.Equal(HttpStatusCode.OK, await StatusOfMeAsync(browser));
+        // Day 35, past the 30 days since sign-in.
+        _clock.Advance(TimeSpan.FromDays(25));
+        Assert.Equal(HttpStatusCode.OK, await StatusOfMeAsync(browser));
+        _clock.Advance(TimeSpan.FromDays(31));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusOfMeAsync(browser));
+    }
+
+    [Fact]
+    public async Task ACC_35_signing_out_ends_the_session_on_this_device()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        await using var server = Server();
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+
+        using var signOut = await browser.Client.DeleteAsync("/api/session", Cancellation);
+
+        Assert.Equal(HttpStatusCode.NoContent, signOut.StatusCode);
+        Assert.False(browser.Has(Sessions.CookieName));
+        Assert.Equal(HttpStatusCode.Unauthorized, await StatusOfMeAsync(browser));
+    }
+
+    [Fact]
     public async Task Session_check_reads_stamp_person_and_family_in_one_query()
     {
         var maria = await postgres.CreateMemberAsync();
@@ -142,6 +206,34 @@ public sealed class SessionTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task ACC_54_account_without_a_person_reaches_nothing_but_me_and_sign_out()
+    {
+        var maria = await postgres.CreateMemberAsync();
+        // A stand-in for the endpoints later tasks bring, mapped as the app maps its own.
+        await using var server = new ServerFactory(
+            _clock,
+            Settings(),
+            endpoints: endpoints => endpoints.MapApiGroup().MapGet("/test/families-only", () => "family"));
+        using var browser = await Browser.SignedInAsync(server, maria.Email, maria.Password);
+        using var before = await browser.Client.GetAsync("/api/test/families-only", Cancellation);
+        Assert.Equal(HttpStatusCode.OK, before.StatusCode);
+
+        await using (var db = postgres.CreateDbContext())
+        {
+            db.UseFamily(maria.FamilyId);
+            await db.WriteAsync(
+                async () => db.Remove(await db.Set<Person>().SingleAsync(person => person.Id == maria.PersonId, Cancellation)),
+                Cancellation);
+        }
+
+        var refused = await ProblemAsync(await browser.Client.GetAsync("/api/test/families-only", Cancellation));
+        Assert.Equal((HttpStatusCode.Forbidden, "You're not in a family yet"), refused);
+        Assert.Null((await MeAsync(browser)).Membership);
+        using var signOut = await browser.Client.DeleteAsync("/api/session", Cancellation);
+        Assert.Equal(HttpStatusCode.NoContent, signOut.StatusCode);
+    }
+
+    [Fact]
     public async Task SEC_06_family_comes_from_the_session_not_the_request()
     {
         var maria = await postgres.CreateMemberAsync();
@@ -166,6 +258,10 @@ public sealed class SessionTests(PostgresFixture postgres)
     private Dictionary<string, string> Settings() => new() { ["ConnectionStrings:mealplanner"] = postgres.ConnectionString };
 
     private ServerFactory Server(Action<IServiceCollection>? services = null) => new(_clock, Settings(), services);
+
+    private static SetCookieHeaderValue SessionCookie(HttpResponseMessage response) =>
+        SetCookieHeaderValue.ParseList([.. response.Headers.GetValues("Set-Cookie")])
+            .Single(cookie => cookie.Name == Sessions.CookieName);
 
     private static async Task<MeResponse> MeAsync(Browser browser) =>
         (await browser.Client.GetFromJsonAsync<MeResponse>("/api/me", Cancellation))!;
