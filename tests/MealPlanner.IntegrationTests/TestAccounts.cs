@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using MealPlanner.Data;
 using Microsoft.AspNetCore.Identity;
@@ -53,6 +54,57 @@ internal static class TestAccounts
             },
             cancellationToken);
         return new Member(account.Email!, password, account.Id, family.Id, person.Id);
+    }
+
+    /// <summary>Another person in a family that exists, who can sign in and is not the owner.</summary>
+    public static async Task<Member> AddMemberAsync(
+        this PostgresFixture postgres, Guid familyId, string name, string password = Password)
+    {
+        var account = New($"{name.ToLowerInvariant()}.{Guid.NewGuid():N}@example.com", password);
+        var person = new Person { FamilyId = familyId, AccountId = account.Id, DisplayName = name };
+
+        await using var db = postgres.CreateDbContext();
+        db.UseFamily(familyId);
+        await db.WriteAsync(
+            () =>
+            {
+                db.Add(account);
+                db.Add(person);
+                return Task.CompletedTask;
+            },
+            TestContext.Current.CancellationToken);
+        return new Member(account.Email!, password, account.Id, familyId, person.Id);
+    }
+
+    /// <summary>An invite in whatever state a test needs, written as it would be stored.</summary>
+    public static async Task<Invite> AddInviteAsync(
+        this PostgresFixture postgres,
+        Guid familyId,
+        string email,
+        DateTimeOffset expiresAt,
+        DateTimeOffset? usedAt = null,
+        DateTimeOffset? cancelledAt = null)
+    {
+        var invite = new Invite
+        {
+            FamilyId = familyId,
+            Email = email,
+            TokenHash = RandomNumberGenerator.GetBytes(32),
+            ExpiresAt = expiresAt,
+            UsedAt = usedAt,
+            CancelledAt = cancelledAt,
+        };
+
+        await using var db = postgres.CreateDbContext();
+        db.UseFamily(familyId);
+        await db.WriteAsync(
+            () =>
+            {
+                db.Add(invite);
+                return Task.CompletedTask;
+            },
+            TestContext.Current.CancellationToken);
+        return invite;
     }
 }
 
