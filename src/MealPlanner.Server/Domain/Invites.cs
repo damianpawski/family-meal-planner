@@ -44,7 +44,7 @@ internal sealed class Invites(TimeProvider clock)
             return new IssuedInvite(null, refusal);
         }
 
-        var token = new Secret(Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes)));
+        var token = NewToken();
         db.Add(new Invite
         {
             FamilyId = familyId,
@@ -57,6 +57,29 @@ internal sealed class Invites(TimeProvider clock)
         return new IssuedInvite(token, null);
     }
 
+    /// <summary>
+    /// An open invite of the current family, or null. Another family's invite, and one that
+    /// is used, cancelled or expired, all look the same: there is none (SEC-06).
+    /// </summary>
+    public Task<Invite?> FindOpenAsync(MealPlannerDbContext db, Guid id, CancellationToken cancellationToken) =>
+        db.Set<Invite>().Where(IsOpen(clock.GetUtcNow())).SingleOrDefaultAsync(invite => invite.Id == id, cancellationToken);
+
+    /// <summary>
+    /// Gives an invite a new token and 7 days from now. The link that was sent before stops
+    /// working, because only the new token's hash is kept.
+    /// </summary>
+    /// <returns>The new token, which only the email to the invited person carries.</returns>
+    public Secret Renew(Invite invite)
+    {
+        var token = NewToken();
+        invite.TokenHash = Hash(token);
+        invite.ExpiresAt = clock.GetUtcNow().AddDays(Limits.InviteValidDays);
+        return token;
+    }
+
+    /// <summary>Ends an invite, so that its link no longer works and it no longer counts as open.</summary>
+    public void Cancel(Invite invite) => invite.CancelledAt = clock.GetUtcNow();
+
     /// <summary>What is stored of a token: never the token itself.</summary>
     public static byte[] Hash(Secret token) => SHA256.HashData(Encoding.UTF8.GetBytes(token.Value!));
 
@@ -67,6 +90,8 @@ internal sealed class Invites(TimeProvider clock)
     /// </summary>
     public static Expression<Func<Invite, bool>> IsOpen(DateTimeOffset now) =>
         invite => invite.UsedAt == null && invite.CancelledAt == null && invite.ExpiresAt > now;
+
+    private static Secret NewToken() => new(Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(TokenBytes)));
 
     // Why the current family can't have one more invite, or null when it can. The context's
     // family filter limits every count to that family.
