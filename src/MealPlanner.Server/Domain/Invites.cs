@@ -1,4 +1,5 @@
 using System.Buffers.Text;
+using System.Linq.Expressions;
 using System.Security.Cryptography;
 using System.Text;
 using MealPlanner.Contracts;
@@ -59,6 +60,14 @@ internal sealed class Invites(TimeProvider clock)
     /// <summary>What is stored of a token: never the token itself.</summary>
     public static byte[] Hash(Secret token) => SHA256.HashData(Encoding.UTF8.GetBytes(token.Value!));
 
+    /// <summary>
+    /// An invite that can still be accepted. At the moment it expires it is no longer open:
+    /// 7 days and not longer (ACC-21). The limit on open invites and the list of them both
+    /// count by this, so they can't disagree.
+    /// </summary>
+    public static Expression<Func<Invite, bool>> IsOpen(DateTimeOffset now) =>
+        invite => invite.UsedAt == null && invite.CancelledAt == null && invite.ExpiresAt > now;
+
     // Why the current family can't have one more invite, or null when it can. The context's
     // family filter limits every count to that family.
     private static async Task<InviteRefusal?> RefusalAsync(
@@ -70,10 +79,7 @@ internal sealed class Invites(TimeProvider clock)
             return InviteRefusal.FamilyIsFull;
         }
 
-        // At the moment it expires an invite is no longer open: 7 days and not longer (ACC-21).
-        var open = await db.Set<Invite>().CountAsync(
-            invite => invite.UsedAt == null && invite.CancelledAt == null && invite.ExpiresAt > now,
-            cancellationToken);
+        var open = await db.Set<Invite>().CountAsync(IsOpen(now), cancellationToken);
         return open >= Limits.OpenInvites ? InviteRefusal.TooManyOpenInvites : null;
     }
 }

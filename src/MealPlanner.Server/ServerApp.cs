@@ -1,5 +1,6 @@
 using MealPlanner.Server.Email;
 using MealPlanner.Server.Features.Diagnostics.Ping;
+using MealPlanner.Server.Features.Families.GetFamily;
 using MealPlanner.Server.Features.Session.AntiforgeryToken;
 using MealPlanner.Server.Features.Session.Me;
 using MealPlanner.Server.Features.Session.SignIn;
@@ -48,6 +49,7 @@ internal static class ServerApp
         api.MapSignOut();
         api.MapMe();
         api.MapAntiforgeryToken();
+        api.MapGetFamily();
         // Without this, the client's fallback below would answer a mistyped API path with
         // index.html and a 200, which a caller would take as success. Not on the group: there
         // is nothing here to sign in for or to protect with a token.
