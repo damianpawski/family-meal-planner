@@ -44,6 +44,9 @@ internal static class AbuseRegistry
         AbuseEndpoint.TakesNoInput("GET", "/api/antiforgery"),
         AbuseEndpoint.TakesNoInput("GET", "/api/family") with { SignedIn = true },
         AbuseEndpoint.TakesJson("POST", "/api/invites", """{"email":"ava@example.com"}""") with { SignedIn = true },
+        // The id of no invite, so every case gets the one answer for an invite that isn't there.
+        AbuseEndpoint.TakesNoInput("POST", "/api/invites/{id:guid}/resend", samplePath: $"/api/invites/{Guid.Empty}/resend") with { SignedIn = true },
+        AbuseEndpoint.TakesNoInput("DELETE", "/api/invites/{id:guid}", samplePath: $"/api/invites/{Guid.Empty}") with { SignedIn = true },
         // The 404 for an API path that no endpoint has.
         AbuseEndpoint.TakesNoInput(AbuseEndpoint.AnyMethod, "/api/{**path}", samplePath: "/api/nothing-here"),
     ];
