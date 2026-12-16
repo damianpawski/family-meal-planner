@@ -24,7 +24,7 @@ Each task's own pull request marks its row done, so the row reaches `main` toget
 | 8. Invites and `create-family` | Done | #30 |
 | 9. The session: sign in, sign out, who am I | Done | #37 |
 | 10. Accepting an invite | To do | |
-| 11. Managing the family: the owner's invite endpoints | To do | |
+| 11. Managing the family: the owner's invite endpoints | Done | #38 |
 | 12. `seed-demo` and deleting a whole family | To do | |
 | 13. The client: signed-in state, sign in and not in a family | To do | |
 | 14. The client: accept an invite | To do | |
