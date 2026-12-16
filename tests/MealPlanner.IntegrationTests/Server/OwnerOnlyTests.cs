@@ -26,7 +26,12 @@ public sealed class OwnerOnlyTests(PostgresFixture postgres)
         var notRefused = new List<string>();
         foreach (var (method, endpoint) in found)
         {
-            using var request = new HttpRequestMessage(new HttpMethod(method), PathOf(endpoint.RoutePattern));
+            using var request = new HttpRequestMessage(new HttpMethod(method), PathOf(endpoint.RoutePattern))
+            {
+                // An endpoint that reads JSON is only chosen for a request that sends JSON, and
+                // without it the request would never get as far as being refused.
+                Content = JsonContent.Create(new { }),
+            };
             using var response = await browser.Client.SendAsync(request, Cancellation);
             if (response.StatusCode != HttpStatusCode.Forbidden)
             {

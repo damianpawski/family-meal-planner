@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using MealPlanner.Data;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace MealPlanner.IntegrationTests;
 
@@ -105,6 +106,14 @@ internal static class TestAccounts
             },
             TestContext.Current.CancellationToken);
         return invite;
+    }
+
+    /// <summary>The invites a family has, in any state, as stored and in the order they were made.</summary>
+    public static async Task<List<Invite>> ReadInvitesAsync(this PostgresFixture postgres, Guid familyId)
+    {
+        await using var db = postgres.CreateDbContext();
+        db.UseFamily(familyId);
+        return await db.Set<Invite>().OrderBy(invite => invite.Id).ToListAsync(TestContext.Current.CancellationToken);
     }
 }
 

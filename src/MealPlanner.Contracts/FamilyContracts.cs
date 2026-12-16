@@ -11,3 +11,6 @@ public sealed record PersonSummary(Guid Id, string DisplayName, bool IsOwner);
 
 /// <summary>An invite that can still be accepted: not used, not cancelled and not expired (ACC-21).</summary>
 public sealed record InviteSummary(Guid Id, string Email, DateTimeOffset ExpiresAt);
+
+/// <summary><c>POST /api/invites</c>: the address to invite (ACC-20).</summary>
+public sealed record InviteRequest([property: TextLength(Limits.EmailCharacters), SingleEmailAddress] string Email);

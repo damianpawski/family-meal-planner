@@ -1,6 +1,7 @@
 using MealPlanner.Contracts;
 using MealPlanner.Data;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
 
 namespace MealPlanner.Server;
@@ -24,6 +25,14 @@ internal static class Sessions
     // Only the API reads these cookies, so they never go with a request for one of the app's
     // files, whose answers are cached.
     private const string CookiePath = "/api";
+
+    /// <summary>
+    /// Who is making the request, for an endpoint that the API group has already limited to
+    /// people in a family.
+    /// </summary>
+    public static Membership Member(this HttpContext context) =>
+        context.Features.GetRequiredFeature<SignedIn>().Membership
+        ?? throw new InvalidOperationException("The endpoint is open to people in no family, which have no membership.");
 
     public static IServiceCollection AddSessions(this IServiceCollection services)
     {
