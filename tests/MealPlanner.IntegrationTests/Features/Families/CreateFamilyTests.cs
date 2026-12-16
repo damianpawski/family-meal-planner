@@ -159,22 +159,4 @@ public sealed class CreateFamilyTests(PostgresFixture postgres) : IDisposable
             .ToListAsync(Cancellation);
         return [.. invited.Select(row => (row.family, row.invite))];
     }
-
-    private sealed class RecordingSender : IEmailSender
-    {
-        public List<EmailMessage> Sent { get; } = [];
-
-        public Exception? Failure { get; set; }
-
-        public Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
-        {
-            if (Failure is not null)
-            {
-                return Task.FromException(Failure);
-            }
-
-            Sent.Add(message);
-            return Task.CompletedTask;
-        }
-    }
 }

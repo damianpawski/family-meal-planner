@@ -43,6 +43,7 @@ internal static class AbuseRegistry
         AbuseEndpoint.TakesNoInput("GET", "/api/me") with { SignedIn = true },
         AbuseEndpoint.TakesNoInput("GET", "/api/antiforgery"),
         AbuseEndpoint.TakesNoInput("GET", "/api/family") with { SignedIn = true },
+        AbuseEndpoint.TakesJson("POST", "/api/invites", """{"email":"ava@example.com"}""") with { SignedIn = true },
         // The 404 for an API path that no endpoint has.
         AbuseEndpoint.TakesNoInput(AbuseEndpoint.AnyMethod, "/api/{**path}", samplePath: "/api/nothing-here"),
     ];

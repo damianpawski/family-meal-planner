@@ -21,6 +21,7 @@ internal static class EmailSetup
             .Configure<IConfiguration>((site, configuration) => site.BaseUrl = PublicSite.Parse(configuration[PublicSite.SettingName]))
             .ValidateOnStart();
         services.AddSingleton<InviteEmails>();
+        services.AddSingleton<InviteDelivery>();
         return services;
     }
 }
