@@ -70,7 +70,8 @@ internal static class Sessions
         });
 
         services.AddAuthorizationBuilder()
-            .AddPolicy(FamilyPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new InFamily()));
+            .AddPolicy(FamilyPolicy, policy => policy.RequireAuthenticatedUser().AddRequirements(new InFamily()))
+            .AddOwnerPolicy();
         return services;
     }
 

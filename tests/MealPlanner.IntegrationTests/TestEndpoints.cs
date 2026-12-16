@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace MealPlanner.IntegrationTests;
 
@@ -70,4 +71,11 @@ internal sealed record ExtraTestEndpoints(Action<IEndpointRouteBuilder> Map);
 internal sealed class TestRoutes
 {
     public IEndpointRouteBuilder? Builder { get; set; }
+
+    /// <summary>Every endpoint the server maps: its own, and the ones a test added.</summary>
+    public static IEnumerable<RouteEndpoint> AllEndpoints(IServiceProvider services) =>
+        services.GetServices<EndpointDataSource>()
+            .Concat(services.GetRequiredService<TestRoutes>().Builder?.DataSources ?? [])
+            .SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>();
 }
