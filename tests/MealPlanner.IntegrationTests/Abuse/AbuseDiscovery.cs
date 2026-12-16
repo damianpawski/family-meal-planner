@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace MealPlanner.IntegrationTests.Abuse;
 
@@ -12,10 +11,7 @@ internal static class AbuseDiscovery
 {
     /// <summary>The keys of the endpoints under /api, one for each method.</summary>
     public static IReadOnlySet<string> ApiEndpoints(IServiceProvider services) =>
-        services.GetServices<EndpointDataSource>()
-            .Concat(services.GetRequiredService<TestRoutes>().Builder?.DataSources ?? [])
-            .SelectMany(source => source.Endpoints)
-            .OfType<RouteEndpoint>()
+        TestRoutes.AllEndpoints(services)
             .Where(endpoint => endpoint.RoutePattern.RawText is { } pattern && (pattern == "/api" || pattern.StartsWith("/api/", StringComparison.Ordinal)))
             .SelectMany(endpoint =>
             {
